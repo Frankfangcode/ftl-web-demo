@@ -5,7 +5,7 @@ import { SitePageShell } from "@/components/layout/SitePageShell";
 import { withBasePath } from "@/lib/site-data";
 import { Certificate } from "@/components/support/Certificate";
 import { AmountPicker } from "@/components/support/AmountPicker";
-import { Medal3D } from "@/components/support/Medal3D";
+import { MedalRing } from "@/components/support/MedalRing";
 import { GoalMeter, Invitation, PartnerWall, StickyCta, SupporterWall } from "@/components/support/Extras";
 import { shots, type Shot } from "@/components/support/photos";
 import {
@@ -442,7 +442,7 @@ export function SupportPage() {
               <h2>支持方案</h2>
               <p>權益為提案版本，最終以 FTL 公告為準。會員效期暫定至 2027/12/31，續約方式確認後公布。以下權益適用於方案 A；方案 B 只致謝，不附對價。</p>
             </header>
-            <Medal3D tier={tier} holder={holder} onPick={chooseTier} onHolder={setHolder} />
+            <MedalRing tier={tier} onPick={chooseTier} />
             <GoalMeter />
             <AmountPicker amount={amount} onChange={chooseAmount} />
             <div className="sp-tiers" role="group" aria-label="選擇支持級別">
