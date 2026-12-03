@@ -9,64 +9,77 @@ import { campaign, formatAmount, gala, supporters, tierForAmount, tiers } from "
 export function Invitation() {
   const daysLeft = useDaysLeft(gala.dateISO);
   return (
-    <section className="sp-invite" id="invite" aria-labelledby="invite-title">
-      <div className="wrap">
-        <div className="sp-invite__card">
-          <div className="sp-invite__corner sp-invite__corner--tl" aria-hidden="true" />
-          <div className="sp-invite__corner sp-invite__corner--br" aria-hidden="true" />
-          <p className="sp-invite__kicker">You&rsquo;re invited</p>
-          <h2 id="invite-title" className="sp-invite__title">
-            <span>{gala.title}</span>
+    <section className="sp-ev" id="invite" aria-labelledby="invite-title">
+      <div className="wrap sp-ev__grid">
+        <div className="sp-ev__info">
+          <p className="sp-ev__kicker">
+            You&rsquo;re invited
+            {daysLeft !== null && daysLeft >= 0 ? <span className="sp-ev__count">{daysLeft === 0 ? "就是今晚" : `倒數 ${daysLeft} 天`}</span> : null}
+          </p>
+          <h2 id="invite-title" className="sp-ev__title">
+            {gala.title}
           </h2>
-          <p className="sp-invite__sub">{gala.subtitle}</p>
-          {daysLeft !== null && daysLeft >= 0 ? (
-            <p className="sp-invite__count">{daysLeft === 0 ? "就是今晚" : `倒數 ${daysLeft} 天`}</p>
-          ) : null}
-
-          <dl className="sp-invite__facts">
-            <div>
-              <dt>日期</dt>
-              <dd>{gala.date}</dd>
-            </div>
+          <p className="sp-ev__sub">{gala.subtitle}</p>
+          <dl className="sp-ev__facts">
             <div>
               <dt>時間</dt>
-              <dd>{gala.time}</dd>
+              <dd>{gala.date} {gala.time}</dd>
             </div>
             <div>
               <dt>地點</dt>
               <dd>
-                {gala.venue}
-                <small>{gala.address}</small>
+                {gala.venue}（{gala.address}）
               </dd>
+            </div>
+            <div>
+              <dt>形式</dt>
+              <dd>{gala.format}</dd>
+            </div>
+            <div>
+              <dt>貴賓</dt>
+              <dd>{gala.guests}</dd>
             </div>
             <div>
               <dt>服裝</dt>
               <dd>{gala.dress}</dd>
             </div>
           </dl>
-
-          <p className="sp-invite__lead">
-            {gala.format}。出席貴賓：{gala.guests}。<strong>2027 支持會員當晚首度對外公開。</strong>
-          </p>
-
-          <ol className="sp-invite__agenda" aria-label="當晚流程">
-            {gala.agenda.map((row) => (
-              <li key={row.time}>
-                <time>{row.time}</time>
-                <span>{row.item}</span>
-              </li>
-            ))}
-          </ol>
-
-          <div className="sp-invite__cta">
-            <a className="sp-btn sp-btn--foil" href={gala.register} target="_blank" rel="noopener noreferrer">
-              ACCUPASS 報名
+          <p className="sp-ev__note">2027 支持會員當晚首度對外公開，現場可直接向配戴識別證的工作人員詢問。</p>
+          <div className="sp-ev__cta">
+            <a className="sp-btn" href={gala.register} target="_blank" rel="noopener noreferrer">
+              立即報名（ACCUPASS）
             </a>
-            <a className="sp-invite__link" href={gala.expo} target="_blank" rel="noopener noreferrer">
-              先逛線上海報展 →
+            <a className="sp-btn sp-btn--ghost" href={gala.expo} target="_blank" rel="noopener noreferrer">
+              逛線上展區
             </a>
           </div>
         </div>
+        <ol className="sp-ev__run" aria-label="當晚流程">
+          {gala.agenda.map((row) => (
+            <li key={row.time}>
+              <time>{row.time}</time>
+              <span>{row.item}</span>
+            </li>
+          ))}
+          <li>
+            <time>21:30</time>
+            <span>散場</span>
+          </li>
+        </ol>
+      </div>
+      <div className="wrap sp-ev__org">
+        <p>
+          <small>主辦</small>
+          <b>政大金融科技創新實驗室</b>
+        </p>
+        <p>
+          <small>共同主辦</small>
+          <b>臺灣區塊鏈愛好者協會</b>
+        </p>
+        <p>
+          <small>指導單位</small>
+          <b>政大商學院金融科技研究中心</b>
+        </p>
       </div>
     </section>
   );
