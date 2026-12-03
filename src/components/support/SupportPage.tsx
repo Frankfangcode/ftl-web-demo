@@ -85,8 +85,8 @@ export function SupportPage() {
               </div>
             </div>
             <div className="sp-hero__mark reveal">
-              {/* eslint-disable-next-line @next/next/no-img-element -- 社團 logo，靜態檔 */}
-              <img src={withBasePath("/assets/ftl-logo.png")} alt="FTL 政大金融科技創新實驗室" width={733} height={692} />
+              {/* eslint-disable-next-line @next/next/no-img-element -- 深色底用淺色透明 logo */}
+              <img src={withBasePath("/assets/ftl-logo-light.png")} alt="FTL 政大金融科技創新實驗室" width={732} height={690} />
             </div>
           </div>
         </section>

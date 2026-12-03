@@ -181,17 +181,15 @@
 
 .sp-hero__mark {
   justify-self: center;
-  width: min(100%, 320px);
-  padding: 28px 24px 20px;
-  border-radius: 28px;
-  background: #fff;
-  box-shadow: 0 30px 70px -28px rgba(0, 0, 0, 0.55);
+  width: min(100%, 340px);
+  background: none;
 }
 
 .sp-hero__mark img {
   display: block;
   width: 100%;
   height: auto;
+  background: none;
 }
 
 .sp-stats {
@@ -1196,7 +1194,7 @@
   }
 
   .sp-hero__mark {
-    max-width: 240px;
+    max-width: 260px;
   }
 }
 
