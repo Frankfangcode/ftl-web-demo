@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { AMOUNT_STEPS, formatAmount, impacts, tierForAmount, tierOrder, tiers } from "@/components/support/data";
+import { AMOUNT_STEPS, MONTHLY_STEPS, formatAmount, impacts, tierForAmount, tierOrder, tiers } from "@/components/support/data";
 import { shots } from "@/components/support/photos";
 import { withBasePath } from "@/lib/site-data";
 
@@ -17,30 +17,35 @@ const SPARKS = [
 ];
 
 const BURST = Array.from({ length: 12 }, (_, i) => i);
+const MAX = 10000000;
+
+export type GiveMode = "monthly" | "once";
 
 type Props = {
+  mode: GiveMode;
+  onMode: (mode: GiveMode) => void;
   /** null 表示欄位還是空白 */
   amount: number | null;
   onChange: (amount: number | null) => void;
 };
 
-const MAX = 10000000;
-
-export function AmountPicker({ amount, onChange }: Props) {
+export function AmountPicker({ mode, onMode, amount, onChange }: Props) {
   const inputId = useId();
   const hintId = useId();
-  const key = amount === null ? null : tierForAmount(amount);
+  const monthly = mode === "monthly";
+  const steps: readonly number[] = monthly ? MONTHLY_STEPS : AMOUNT_STEPS;
+  // 每月的級別以一年合計判斷
+  const yearly = amount === null ? null : monthly ? amount * 12 : amount;
+  const key = yearly === null ? null : tierForAmount(yearly);
   const tier = key ? tiers[key] : null;
-  const nextKey = amount === null ? null : tierOrder.find((k) => tiers[k].minimum > amount) ?? null;
+  const nextKey = yearly === null ? null : (tierOrder.find((k) => tiers[k].minimum > yearly) ?? null);
   const next = nextKey ? tiers[nextKey] : null;
-  const last = AMOUNT_STEPS.length - 1;
-  const upTo = AMOUNT_STEPS.find((v) => amount === null || v > amount);
-  const downTo = amount === null ? undefined : [...AMOUNT_STEPS].reverse().find((v) => v < amount);
-  // 進度條：以目前金額在五個檔位間的位置計算
-  const reached = amount === null ? -1 : AMOUNT_STEPS.filter((v) => v <= amount).length - 1;
+  const last = steps.length - 1;
+  const upTo = steps.find((v) => amount === null || v > amount);
+  const downTo = amount === null ? undefined : [...steps].reverse().find((v) => v < amount);
+  const reached = amount === null ? -1 : steps.filter((v) => v <= amount).length - 1;
   const fill = reached < 0 ? 0 : reached / last;
-  const impactKey = reached < 0 ? undefined : AMOUNT_STEPS[reached];
-
+  const impactKey = yearly === null ? undefined : ([...AMOUNT_STEPS].reverse().find((v) => v <= yearly) ?? AMOUNT_STEPS[0]);
   const draft = amount === null ? "" : formatAmount(amount);
 
   // 換到更高級別時放一次閃光；往下調不放（在 render 中比對前一次級別）
@@ -52,14 +57,9 @@ export function AmountPicker({ amount, onChange }: Props) {
     setLastTier(key);
   }
 
-  function commit(text: string) {
-    const digits = text.replace(/[^\d]/g, "");
-    if (!digits) return onChange(null);
-    onChange(Math.min(MAX, Number(digits)));
-  }
-
   function onType(text: string) {
-    commit(text.replace(/[^\d]/g, "").slice(0, 8));
+    const digits = text.replace(/[^\d]/g, "").slice(0, 8);
+    onChange(digits ? Math.min(MAX, Number(digits)) : null);
   }
 
   function onKey(event: KeyboardEvent<HTMLInputElement>) {
@@ -73,6 +73,14 @@ export function AmountPicker({ amount, onChange }: Props) {
   }
 
   const tone = key ?? "free";
+  const label = (v: number) => (v >= 10000 ? `${v / 10000} 萬` : formatAmount(v));
+  let msg = "";
+  if (yearly !== null) {
+    const parts: string[] = [];
+    if (monthly) parts.push(`一年合計 NT$${formatAmount(yearly)}`);
+    parts.push(next ? `再 NT$${formatAmount(next.minimum - yearly)}${monthly ? "／年" : ""} 即為${next.name}` : "已達最高級別");
+    msg = parts.join("，");
+  }
 
   return (
     <div className={`sp-amount sp-amount--${tone}`}>
@@ -84,8 +92,16 @@ export function AmountPicker({ amount, onChange }: Props) {
 
       <div className="sp-amount__head">
         <p className="sp-kicker">Your support</p>
-        <h3>您想支持多少？</h3>
-        <p>直接輸入金額，或用上下箭頭在 1 萬、3 萬、5 萬、10 萬、15 萬之間切換。</p>
+        <h3>您想怎麼支持？</h3>
+        <div className="sp-amount__mode" role="radiogroup" aria-label="捐款方式">
+          <button type="button" role="radio" aria-checked={monthly} onClick={() => onMode("monthly")}>
+            每月定期
+          </button>
+          <button type="button" role="radio" aria-checked={!monthly} onClick={() => onMode("once")}>
+            單筆支持
+          </button>
+        </div>
+        <p>{monthly ? "政大信用卡每月定期定額，一樣指定給 FTL。每月 NT$300 起，就是 FTL 之友。" : "直接輸入金額，或用上下箭頭在常見金額之間切換。"}</p>
       </div>
 
       <div className="sp-amount__dial">
@@ -94,7 +110,7 @@ export function AmountPicker({ amount, onChange }: Props) {
         </button>
 
         <label className="sp-amount__value" htmlFor={inputId}>
-          <span className="sp-sr">自訂金額（新台幣）</span>
+          <span className="sp-sr">自訂金額（新台幣{monthly ? "，每月" : ""}）</span>
           <span className="sp-amount__cur" aria-hidden="true">NT$</span>
           <input
             id={inputId}
@@ -108,6 +124,7 @@ export function AmountPicker({ amount, onChange }: Props) {
             onChange={(e) => onType(e.target.value)}
             onKeyDown={onKey}
           />
+          {monthly ? <span className="sp-amount__per">/ 月</span> : null}
           <span className="sp-amount__burst" key={`b${burst}`} aria-hidden="true">
             {burst > 0 ? BURST.map((i) => <i key={i} style={{ "--a": `${i * 30}deg` } as CSSProperties} />) : null}
           </span>
@@ -119,31 +136,22 @@ export function AmountPicker({ amount, onChange }: Props) {
       </div>
 
       <div className="sp-amount__status" id={hintId} aria-live="polite">
-        {amount === null ? (
-          <span className="sp-amount__msg">輸入金額後，這裡會顯示對應的支持級別</span>
+        {yearly === null ? (
+          <span className="sp-amount__msg">輸入金額後，這裡會顯示對應的感謝級別</span>
         ) : (
           <>
-            <span className={`sp-amount__badge sp-amount__badge--${tone}`}>{tier ? tier.name : "自由支持"}</span>
-            <span className="sp-amount__msg">
-              {next ? `再 NT$${formatAmount(next.minimum - amount)} 即為${next.name}` : "已達最高級別，可洽談客製合作"}
-            </span>
+            <span className={`sp-amount__badge sp-amount__badge--${tone}`}>{tier ? tier.name : "FTL 之友"}</span>
+            <span className="sp-amount__msg">{msg}</span>
           </>
         )}
       </div>
 
-      <div className="sp-amount__rail" role="group" aria-label="快速選擇金額">
-        <span className="sp-amount__fill" aria-hidden="true" style={{ transform: `scaleX(${fill})` }} />
-        {AMOUNT_STEPS.map((value, i) => (
-          <button
-            key={value}
-            type="button"
-            className="sp-amount__stop"
-            aria-pressed={amount === value}
-            data-passed={i <= reached}
-            onClick={() => onChange(value)}
-          >
+      <div className="sp-amount__rail" role="group" aria-label="快速選擇金額" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
+        <span className="sp-amount__fill" aria-hidden="true" style={{ transform: `scaleX(${fill})`, left: `${50 / steps.length}%`, right: `${50 / steps.length}%` }} />
+        {steps.map((value, i) => (
+          <button key={value} type="button" className="sp-amount__stop" aria-pressed={amount === value} data-passed={i <= reached} onClick={() => onChange(value)}>
             <i aria-hidden="true" />
-            <span>{value / 10000} 萬</span>
+            <span>{label(value)}</span>
           </button>
         ))}
       </div>
@@ -153,22 +161,15 @@ export function AmountPicker({ amount, onChange }: Props) {
           {/* eslint-disable-next-line @next/next/no-img-element -- 社課照片，靜態檔 */}
           <img src={withBasePath(`/support-photos/${shots[impacts[impactKey].shot].file}`)} alt={shots[impacts[impactKey].shot].alt} loading="lazy" />
           <figcaption>
-            <span className="sp-impact__kicker">這筆支持會用在</span>
+            <span className="sp-impact__kicker">這份支持會用在</span>
             <strong>{impacts[impactKey].title}</strong>
             <span>{impacts[impactKey].body}</span>
-            <small>
-              照片：{shots[impacts[impactKey].shot].activity}。用途為方向，實際分配以年度支出報告為準。
-            </small>
+            <small>照片：{shots[impacts[impactKey].shot].activity}。用途為方向，實際分配以年度支出報告為準。</small>
           </figcaption>
         </figure>
       ) : null}
 
-      <p className="sp-amount__note">
-        {amount !== null && !tier
-          ? "未達金級（NT$10,000）的支持也非常感謝，請來信與社團確認方式："
-          : "這裡不會扣款，金額與付款方式由社團與您確認。其他安排請來信："}{" "}
-        <a href="mailto:nccufintechlab@gmail.com">nccufintechlab@gmail.com</a>
-      </p>
+      <p className="sp-amount__note">這裡不會扣款。按「加 LINE 支持」，我們會帶您到政大捐款網站完成捐款，用途指定 FTL。</p>
     </div>
   );
 }
