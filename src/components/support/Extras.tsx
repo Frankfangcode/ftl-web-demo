@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { withBasePath } from "@/lib/site-data";
 import { partners } from "@/lib/content";
-import { campaign, formatAmount, gala, supporters, tierForAmount, tiers } from "@/components/support/data";
+import { campaign, formatAmount, gala, LINE_URL, supporters, tierForAmount, tiers } from "@/components/support/data";
+import type { GiveMode } from "@/components/support/AmountPicker";
 
 /* ── 12/9 邀請卡：深藍底、金箔字，像一張晚宴邀請函 ── */
 export function Invitation() {
@@ -44,7 +45,7 @@ export function Invitation() {
               <dd>{gala.dress}</dd>
             </div>
           </dl>
-          <p className="sp-ev__note">2027 支持會員當晚首度對外公開，現場可直接向配戴識別證的工作人員詢問。</p>
+          <p className="sp-ev__note">當晚也歡迎掃現場 QR Code 加 LINE，了解怎麼成為 FTL 之友。</p>
           <div className="sp-ev__cta">
             <a className="sp-btn" href={gala.register} target="_blank" rel="noopener noreferrer">
               立即報名（ACCUPASS）
@@ -153,8 +154,8 @@ export function SupporterWall() {
     <section className="sp-section sp-wall" id="wall" aria-labelledby="wall-title">
       <div className="wrap">
         <header className="sp-head sp-head--center">
-          <p className="sp-kicker">2027 Supporters</p>
-          <h2 id="wall-title">第一批支持者，名字會留在這裡</h2>
+          <p className="sp-kicker">FTL Friends</p>
+          <h2 id="wall-title">第一批 FTL 之友，名字會留在這裡</h2>
           <p>同意具名的支持者會列在這面牆與年度感謝名單；選擇匿名也完全可以。</p>
         </header>
         <ul className="sp-wall__grid">
@@ -172,7 +173,7 @@ export function SupporterWall() {
           ))}
         </ul>
         <div className="sp-wall__cta">
-          <a className="sp-btn" href="#tiers">成為第一批支持者</a>
+          <a className="sp-btn" href="#tiers">成為 FTL 之友</a>
         </div>
       </div>
     </section>
@@ -180,10 +181,10 @@ export function SupporterWall() {
 }
 
 /* ── 固定在底部的支持按鈕：過了首屏才出現，看到級別區或頁尾時收起 ── */
-export function StickyCta({ amount }: { amount: number | null }) {
+export function StickyCta({ amount, mode }: { amount: number | null; mode: GiveMode }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const hide = Array.from(document.querySelectorAll<HTMLElement>("#invite, #tiers, #wall, #flow, #pay, .sp-close"));
+    const hide = Array.from(document.querySelectorAll<HTMLElement>("#tiers, #flow, .sp-close"));
     const visible = new Set<Element>();
     let pastHero = false;
     const update = () => setShow(pastHero && visible.size === 0);
@@ -207,17 +208,18 @@ export function StickyCta({ amount }: { amount: number | null }) {
     };
   }, []);
 
-  const key = amount === null ? null : tierForAmount(amount);
-  const label = amount !== null ? `NT$${formatAmount(amount)} · ${key ? tiers[key].name : "自由支持"}` : "選一個金額開始";
+  const yearly = amount === null ? null : mode === "monthly" ? amount * 12 : amount;
+  const key = yearly === null ? null : tierForAmount(yearly);
+  const label = amount !== null ? `NT$${formatAmount(amount)}${mode === "monthly" ? "／月" : ""} · ${key ? tiers[key].name : "FTL 之友"}` : "選一個金額開始";
   return (
     <div className={`sp-sticky${show ? " is-on" : ""}`} aria-hidden={!show}>
       <div className="sp-sticky__inner">
         <span className="sp-sticky__label">
-          <small>2027 支持會員</small>
+          <small>FTL 之友</small>
           {label}
         </span>
-        <a className="sp-btn sp-btn--foil" href="#tiers" tabIndex={show ? 0 : -1}>
-          成為支持者
+        <a className="sp-btn sp-btn--foil" href={LINE_URL} target="_blank" rel="noopener noreferrer" tabIndex={show ? 0 : -1}>
+          加 LINE 支持
         </a>
       </div>
     </div>
