@@ -1,3 +1,5 @@
+import type { ShotKey } from "./photos.ts";
+
 // 文案來自 FTL 2027 支持會員方案初稿。給內部看的註記不進頁面。
 // 方案 B 只致謝、不附對價；抵稅只按初稿對「政大正式捐款」的寫法描述。
 
@@ -338,3 +340,53 @@ export const AMOUNT_STEPS = [10000, 30000, 50000, 100000, 150000] as const;
 export function formatAmount(amount: number): string {
   return amount.toLocaleString("en-US");
 }
+
+/** 12/9 成果展資訊，與社團官網 /expo-2026/ 展廳頁一致 */
+export const gala = {
+  title: "連結未來 Connect Future",
+  subtitle: "2026 年度成果展暨金融科技人才交流會",
+  dateISO: "2026-12-09T18:10:00+08:00",
+  date: "2026.12.09（三）",
+  time: "18:10 入場 · 18:40 開始 · 21:30 散場",
+  venue: "N24 台北方舟 1F",
+  address: "台北市南港區市民大道七段 100 號",
+  dress: "Smart casual，建議穿有領上衣",
+  format: "雞尾酒會形式的輕食交流，五大展區海報作者都在現場",
+  guests: "政大李蔡彥校長、蔡炎龍學務長，以及勤業眾信、元大、台新、新光、國泰、IBM 等金融科技相關主管",
+  register: "https://www.accupass.com/event/2611260605301250721080",
+  expo: "https://nccufintechlab.tw/expo-2026/",
+  agenda: [
+    { time: "18:10", item: "報到、自由參觀" },
+    { time: "18:40", item: "開幕與貴賓致詞" },
+    { time: "19:10", item: "海報展示與自由交流" },
+    { time: "20:40", item: "頒發結業證書與感謝狀" },
+    { time: "20:55", item: "Casino 兌獎與抽獎" },
+    { time: "21:10", item: "大合照" },
+  ],
+};
+
+/**
+ * 每個金額檔位對應的用途方向（對應「經費怎麼用」的類別）。
+ * 只是方向，不是單價；實際分配以年度支出報告為準。社團確認後可改這裡。
+ */
+export const impacts: Record<number, { title: string; body: string; shot: ShotKey }> = {
+  10000: { title: "社課與業界講座", body: "讓每週社課和業界講座繼續開，校內外學生都能來聽。", shot: "listening" },
+  30000: { title: "實作工作坊", body: "支持設計思考、AI 與金融科技實作工作坊，讓學生做出原型。", shot: "designThinking" },
+  50000: { title: "讀書會與競賽輔導", body: "支持全英文讀書會與參賽隊伍的輔導，帶更多隊伍站上全國賽。", shot: "esgDiscussion" },
+  100000: { title: "年會與黑客松", body: "與 FTL 一起打造 2027 年會與金融科技黑客松，用企業真實題目出題。", shot: "teagan" },
+  150000: { title: "金融科技教育", body: "把課程帶到高中職與資源較少的學生，從校園開始扎根金融素養。", shot: "demo" },
+};
+
+/**
+ * 募資目標。goal 為 null 時頁面不顯示進度條，避免放出還沒定案的數字。
+ * 定案後填入 goal（目標金額）、raised（已確認金額）、supporters（支持者數）。
+ */
+export const campaign: { goal: number | null; raised: number; supporters: number; until: string } = {
+  goal: null,
+  raised: 0,
+  supporters: 0,
+  until: "2027/12/31",
+};
+
+/** 公開列名的支持者（同意具名者才放）。目前尚無，頁面顯示空位。 */
+export const supporters: { name: string; tier: TierKey }[] = [];
