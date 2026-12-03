@@ -21,11 +21,13 @@ function normalizePath(pathname: string) {
 export function SiteHeader() {
   const pathname = usePathname();
   const current = normalizePath(pathname);
-  const logoSrc = withBasePath("/assets/ftl-logo.png");
+  // 支持會員頁的首屏是深藍色，頁首跟著換成深藍＋淺色標誌，兩者接在一起
+  const navy = current === "/support/";
+  const logoSrc = withBasePath(navy ? "/assets/ftl-logo-light.png" : "/assets/ftl-logo.png");
 
   return (
     <>
-      <div id="site-header">
+      <div id="site-header" data-theme={navy ? "navy" : undefined}>
         <a className="skip" href="#main" data-en="Skip to main content" suppressHydrationWarning>跳到主要內容</a>
         <header className="nav" data-stuck="false">
           <div className="wrap nav__inner">
@@ -62,7 +64,7 @@ export function SiteHeader() {
           <div className="wrap" style={{ padding: 0 }}>
             <div className="sheet__head">
               <a className="brand" href={withBasePath("/")}>
-                <img src={logoSrc} alt="FTL · FinTech Lab · NCCU" width="733" height="692" />
+                <img src={withBasePath("/assets/ftl-logo.png")} alt="FTL · FinTech Lab · NCCU" width="733" height="692" />
               </a>
               <button className="nav__burger" style={{ display: "grid" }} type="button" data-menu-close aria-label="關閉選單">
                 <Icon name="close" />
