@@ -16,9 +16,9 @@ const source = [
 test("support proposal keeps the payment, tax, and identity rules", () => {
   assert.match(source, /不可抵稅/);
   assert.match(source, /並非國立政治大學官方網頁/);
-  assert.match(source, /登記 QR Code 尚未建立/);
-  assert.match(source, /尚未提供/);
-  assert.match(source, /向秘書處確認中/);
+  assert.match(source, /page\.line\.me\/nccufintechlab/);
+  assert.match(source, /用途指定給 FTL/);
+  assert.match(source, /不附對價/);
   assert.doesNotMatch(source, /陳顯立|ai-business-class-group/);
   assert.match(source, /202612010002/);
   assert.match(source, /金融科技發展路徑圖（2\.0）/);

@@ -4,7 +4,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { SitePageShell } from "@/components/layout/SitePageShell";
 import { withBasePath } from "@/lib/site-data";
 import { Certificate } from "@/components/support/Certificate";
-import { AmountPicker } from "@/components/support/AmountPicker";
+import { AmountPicker, type GiveMode } from "@/components/support/AmountPicker";
 import { MedalRing } from "@/components/support/MedalRing";
 import { GoalMeter, Invitation, PartnerWall, StickyCta, SupporterWall } from "@/components/support/Extras";
 import { shots, type Shot } from "@/components/support/photos";
@@ -12,52 +12,56 @@ import {
   alignment,
   domains,
   faqs,
-  jump,
-  matrix,
-  metrics,
   fundUses,
+  impacts,
+  jump,
+  LINE_URL,
+  metrics,
   plans,
   policies,
   program,
-  semesters,
-  updates,
   semester,
-  formatAmount,
-  tierForAmount,
+  semesters,
   sources,
   steps,
+  tierForAmount,
   tierOrder,
   tiers,
+  updates,
   wins,
   type TierKey,
 } from "@/components/support/data";
 import "./support.css";
 
-const PRIMARY_JUMP = ["about", "wins", "plans", "tiers", "flow", "pay"];
 const TAX_PDF = "https://donation.nccu.edu.tw/uploads/root/tax_description.pdf";
 const RULE_PDF = "https://donation.nccu.edu.tw/uploads/root/regulation_and_law/NCCU_Fund_Regulation.pdf";
+const DONATE = "http://donation.nccu.edu.tw";
 
 export function SupportPage() {
-  const [tier, setTier] = useState<TierKey>("platinum");
+  const [tier, setTier] = useState<TierKey>("gold");
   const [holder, setHolder] = useState("");
-  const [step, setStep] = useState(0);
-  const [pay, setPay] = useState<"A" | "B">("A");
-  const [section, setSection] = useState("about");
+  const [mode, setMode] = useState<GiveMode>("monthly");
+  const [amount, setAmount] = useState<number | null>(500);
+  const [section, setSection] = useState("story");
   const holderId = useId();
-  const [amount, setAmount] = useState<number | null>(null);
   const selected = tiers[tier];
-  const amountMatchesTier = amount !== null && tierForAmount(amount) === tier;
-  const selectedLabel = `${selected.name} ${amountMatchesTier ? `NT$${formatAmount(amount ?? 0)}` : selected.amount}`;
 
-  // 選級別時把金額帶到該級門檻
+  // 選級別：切到單筆，金額帶到該級門檻
   const chooseTier = (key: TierKey) => {
     setTier(key);
+    setMode("once");
     setAmount(tiers[key].minimum);
   };
   const chooseAmount = (value: number | null) => {
     setAmount(value);
-    const key = value === null ? null : tierForAmount(value);
+    const yearly = value === null ? null : mode === "monthly" ? value * 12 : value;
+    const key = yearly === null ? null : tierForAmount(yearly);
     if (key) setTier(key);
+  };
+  const chooseMode = (next: GiveMode) => {
+    setMode(next);
+    setAmount(next === "monthly" ? 500 : 10000);
+    if (next === "once") setTier("gold");
   };
 
   useEffect(() => {
@@ -87,67 +91,43 @@ export function SupportPage() {
   return (
     <SitePageShell>
       <main id="main" className="page sp">
-        <section className="sp-kv" aria-labelledby="support-hero-title">
-          <svg className="sp-kv__lines" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M-20 836C300 800 560 728 790 640S1180 452 1440 404" stroke="rgba(198,78,61,.95)" />
-            <path d="M-20 858C320 826 580 750 806 662S1196 478 1452 430" stroke="rgba(198,78,61,.7)" />
-            <path d="M-20 812C280 778 540 704 774 618S1166 428 1430 380" stroke="rgba(198,78,61,.45)" />
-            <path d="M-20 760C320 744 620 668 880 560S1260 330 1520 280" stroke="rgba(157,181,236,.32)" />
-            <path d="M-20 884C420 862 740 790 1000 676S1350 470 1620 440" stroke="rgba(157,181,236,.22)" />
-          </svg>
-          <div className="wrap sp-kv__body">
-            <div className="sp-kv__tw">
-              <h1 id="support-hero-title" className="sp-kv__title">
-                <span>連結</span>
-                <span>未來</span>
-                <span className="sp-sr">FTL 2027 支持會員</span>
-              </h1>
-              <span className="sp-stamp" aria-hidden="true">支持會員</span>
+        {/* 首屏：用真實社課照片和一句話開場，像 NGO 的捐款頁 */}
+        <section className="sp-hero2" aria-labelledby="support-hero-title">
+          <img
+            className="sp-hero2__photo"
+            src={withBasePath(`/support-photos/${shots.cantonGroup.file}`)}
+            alt={shots.cantonGroup.alt}
+            width={shots.cantonGroup.width}
+            height={shots.cantonGroup.height}
+            fetchPriority="high"
+          />
+          <div className="wrap sp-hero2__inner">
+            <p className="sp-hero2__kicker">FTL 2027 支持計畫</p>
+            <h1 id="support-hero-title">
+              <span>讓下一堂金融科技課，</span>
+              <span>繼續開下去</span>
+            </h1>
+            <p className="sp-hero2__lead">
+              FTL 是 14 個系所的政大學生一起經營的學生社團。每週社課、實作工作坊、全國競賽，都靠校友與夥伴支持。您的捐款經由政大指定給 FTL，政大開立正式收據。
+            </p>
+            <div className="sp-hero2__cta">
+              <a className="sp-btn sp-btn--foil" href={LINE_URL} target="_blank" rel="noopener noreferrer">
+                加 LINE 支持 FTL
+              </a>
+              <a className="sp-btn sp-btn--ghost" href="#impact">
+                看看支持會變成什麼
+              </a>
             </div>
-            <div className="sp-kv__text">
-              <p className="sp-kv__en" lang="en">
-                <span>SUPPORT</span>
-                <span>THE FUTURE</span>
-              </p>
-              <p className="sp-kv__o">政大金融科技創新實驗室</p>
-              <p className="sp-kv__ev">
-                2027 支持會員
-                <br />
-                <span>暨</span>第一次公開募集
-              </p>
-              <p className="sp-kv__lead">
-                <span className="sp-phrase">我們是一群來自 14 個系所的政大學生，</span>
-                <span className="sp-phrase">把課堂上學的金融科技做成真的作品。</span>
-                <span className="sp-phrase">2027 年要辦年會、辦黑客松，</span>
-                <span className="sp-phrase">也把金融科技教育帶給資源較少的學生。</span>
-              </p>
-              <div className="sp-kv__date">
-                <span className="sp-kv__dd">12.09</span>
-                <span className="sp-kv__ds">
-                  <b>2026</b>
-                  <span>成果展當晚</span>
-                  <span>首度對外公開</span>
-                </span>
-              </div>
-              <div className="sp-kv__cta">
-                <a className="sp-btn sp-btn--foil" href="#tiers">成為 2027 支持者</a>
-                <a className="sp-btn sp-btn--ghost" href="#invite">12/9 邀請函</a>
-              </div>
-            </div>
-            <figure className="sp-kv__poster">
-              <img
-                src={withBasePath(`/support-photos/${shots.cantonGroup.file}`)}
-                alt={shots.cantonGroup.alt}
-                width={shots.cantonGroup.width}
-                height={shots.cantonGroup.height}
-                fetchPriority="high"
-              />
-              <figcaption>
-                {shots.cantonGroup.activity}
-                <time dateTime={shots.cantonGroup.date}>{shots.cantonGroup.date}</time>
-              </figcaption>
-            </figure>
+            <ul className="sp-hero2__trust">
+              <li>政大開立收據・可抵稅</li>
+              <li>用途指定給 FTL</li>
+              <li>每年公開支出報告</li>
+            </ul>
           </div>
+          <p className="sp-hero2__cap">
+            {shots.cantonGroup.activity}
+            <time dateTime={shots.cantonGroup.date}>{shots.cantonGroup.date}</time>
+          </p>
         </section>
 
         <section className="sp-metrics" aria-label="社團規模">
@@ -166,11 +146,9 @@ export function SupportPage() {
           </dl>
         </section>
 
-        <Invitation />
-
         <nav className="sp-jump" aria-label="本頁章節">
           <div className="wrap sp-jump__row">
-            {jump.filter((item) => PRIMARY_JUMP.includes(item.id)).map((item) => (
+            {jump.map((item) => (
               <a key={item.id} href={`#${item.id}`} aria-current={section === item.id ? "true" : undefined}>
                 {item.label}
               </a>
@@ -178,12 +156,214 @@ export function SupportPage() {
           </div>
         </nav>
 
-        <section className="sp-section" id="about" data-nav-section>
+        {/* 故事：第一學期的成績 */}
+        <section className="sp-section" id="story" data-nav-section>
+          <div className="wrap sp-story">
+            <div>
+              <header className="sp-head">
+                <p className="sp-kicker">Our story</p>
+                <h2>成立半年，從一堂社課走到全國舞台</h2>
+                <p>2026 年 5 月成立的 FTL，第一學期就有隊伍在全國賽得獎、兩隊晉級產學黑客松。這些成果，都從每週一堂社課開始。</p>
+              </header>
+              <ol className="sp-index">
+                {wins.map((item, index) => (
+                  <li key={item.title}>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <div>
+                      <p className="sp-kicker">{item.kicker}</p>
+                      <h3>
+                        <Keep text={item.title} />
+                      </h3>
+                      <p>
+                        <Keep text={item.body} />
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="sp-story__photos">
+              <Frame shot={shots.esgPitch} size="lead" />
+              <Frame shot={shots.demo} size="lead" />
+            </div>
+          </div>
+        </section>
+
+        {/* 支持會變成什麼 */}
+        <section className="sp-section sp-section--cloud" id="impact" data-nav-section>
+          <div className="wrap">
+            <header className="sp-head sp-head--center">
+              <p className="sp-kicker">Your impact</p>
+              <h2>您的支持會變成</h2>
+              <p>捐款用在這五件事上。每一年，我們都會把錢花在哪裡寄給您看。</p>
+            </header>
+            <ul className="sp-units">
+              {Object.values(impacts).map((item) => (
+                <li key={item.title} className="sp-unit">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- 社課照片，靜態檔 */}
+                  <img src={withBasePath(`/support-photos/${shots[item.shot].file}`)} alt={shots[item.shot].alt} loading="lazy" />
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* 支持 FTL：每月／單筆、獎章、級別 */}
+        <section className="sp-section" id="tiers" data-nav-section>
+          <div className="wrap">
+            <header className="sp-head sp-head--center">
+              <p className="sp-kicker">Support FTL</p>
+              <h2>成為 FTL 之友</h2>
+              <p>每月小額或單筆支持都可以。依一年合計金額，我們以分級感謝狀致謝；政大捐款規定捐贈不附對價，所以沒有廣告曝光等回饋。</p>
+            </header>
+            <GoalMeter />
+            <AmountPicker mode={mode} onMode={chooseMode} amount={amount} onChange={chooseAmount} />
+            <div className="sp-give__cta">
+              <a className="sp-btn sp-btn--foil sp-btn--lg" href={LINE_URL} target="_blank" rel="noopener noreferrer">
+                加 LINE 支持 FTL
+              </a>
+              <p>
+                已經知道怎麼捐？直接到 <a href={DONATE} target="_blank" rel="noopener noreferrer">政大捐款網站</a>，用途寫「政大金融科技創新實驗室（B148）社團活動」。
+              </p>
+            </div>
+
+            <h3 className="sp-sub sp-sub--center">分級感謝</h3>
+            <MedalRing tier={tier} onPick={chooseTier} />
+            <div className="sp-tiers" role="group" aria-label="選擇感謝級別">
+              {tierOrder.map((key) => {
+                const item = tiers[key];
+                const on = tier === key;
+                return (
+                  <button key={key} className={`sp-tier sp-tier--${key}`} type="button" aria-pressed={on} onClick={() => chooseTier(key)}>
+                    <span className="sp-tier__top">
+                      <span className="sp-tier__name">{item.name}</span>
+                    </span>
+                    <span className="sp-tier__amount">
+                      <span>NT$</span>
+                      {item.figure}
+                      {item.suffix ? <small>{item.suffix}</small> : null}
+                    </span>
+                    {item.note ? <span className="sp-tier__note">{item.note}</span> : null}
+                    <span className="sp-tier__line">
+                      <Keep text={item.line} />
+                    </span>
+                    <ul>
+                      {item.benefits.map((benefit) => (
+                        <li key={benefit}>
+                          <Keep text={benefit} />
+                        </li>
+                      ))}
+                    </ul>
+                    <span className="sp-tier__state">{on ? "已選擇" : "選擇此級"}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="sp-note sp-note--center">級別以一年合計金額計算，每月定期的支持者也適用。自訂金額同樣歡迎。</p>
+          </div>
+        </section>
+
+        {/* 怎麼捐：三步 */}
+        <section className="sp-section sp-section--cloud" id="flow" data-nav-section>
+          <div className="wrap">
+            <header className="sp-head sp-head--center">
+              <p className="sp-kicker">How to give</p>
+              <h2>三步完成支持</h2>
+            </header>
+            <ol className="sp-steps">
+              {steps.map((item, index) => (
+                <li key={item.title}>
+                  <span className="sp-steps__n">{index + 1}</span>
+                  <h3>{item.title}</h3>
+                  <p>
+                    <Keep text={item.detail} />
+                  </p>
+                </li>
+              ))}
+            </ol>
+            <div className="sp-line">
+              <div>
+                <h3>從 LINE 開始</h3>
+                <p>加入 FTL 官方 LINE，點「我要支持 FTL」。我們會傳政大捐款連結和指定用途的寫法，有問題也可以直接問。</p>
+                <a className="sp-btn sp-btn--line" href={LINE_URL} target="_blank" rel="noopener noreferrer">
+                  加入 FTL 官方 LINE
+                </a>
+              </div>
+              <ul className="sp-line__notes">
+                <li>付款都在政大捐款網站完成，FTL 不會在 LINE 傳帳號，也不會用個人帳戶收款。</li>
+                <li>
+                  抵稅說明見 <a href={TAX_PDF} target="_blank" rel="noopener noreferrer">政大抵稅說明（PDF）</a>
+                  <span aria-hidden="true"> · </span>
+                  <a href={RULE_PDF} target="_blank" rel="noopener noreferrer">政大捐贈規定（PDF）</a>
+                </li>
+                <li>企業想談課程合作或黑客松命題，請來信 nccufintechlab@gmail.com。這類合作有對價，不走捐款、不可抵稅，另簽合作文件。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* 錢用在哪：透明度 */}
+        <section className="sp-section" id="trust" data-nav-section>
+          <div className="wrap sp-trust">
+            <div>
+              <header className="sp-head">
+                <p className="sp-kicker">Where it goes</p>
+                <h2>每一塊錢用在哪，我們都公開</h2>
+                <p>捐款進政大校務基金、專款專用於 FTL，社團依學校程序申請動支。</p>
+              </header>
+              <dl className="sp-funds">
+                {fundUses.map((item) => (
+                  <div key={item.title}>
+                    <dt>
+                      <Keep text={item.title} />
+                    </dt>
+                    <dd>
+                      <Keep text={item.detail} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <ol className="sp-updates">
+              {updates.map((item, index) => (
+                <li key={item.title}>
+                  <span>{index + 1}</span>
+                  <div>
+                    <h3>
+                      <Keep text={item.title} />
+                    </h3>
+                    <p>
+                      <Keep text={item.detail} />
+                    </p>
+                  </div>
+                </li>
+              ))}
+              <li>
+                <span>{updates.length + 1}</span>
+                <div>
+                  <h3>歡迎來旁聽一堂社課</h3>
+                  <p>親眼看看您支持的課堂。想來的話，在 LINE 跟我們說一聲。</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <PartnerWall />
+
+        <SupporterWall />
+
+        {/* 認識 FTL */}
+        <section className="sp-section sp-section--cloud" id="about" data-nav-section>
           <div className="wrap sp-about">
             <div>
               <header className="sp-head">
                 <p className="sp-kicker">About FTL</p>
-                <h2>我們是誰</h2>
+                <h2>認識 FTL</h2>
               </header>
               <p className="sp-prose">
                 FTL 於 2026 年 5 月成立（社團代碼 B148），由政大商學院金融科技研究中心指導，指導老師為王儷玲教授。成員橫跨大學部與研究所，一起做真實的金融科技專案。
@@ -205,360 +385,106 @@ export function SupportPage() {
             </div>
             <Frame shot={shots.esgGroup} size="lead" />
           </div>
-        </section>
-
-        <div className="sp-duo">
-          <Frame shot={shots.defiGroup} size="lead" />
-          <Frame shot={shots.ibmGroup} size="lead" />
-        </div>
-
-        <section className="sp-section sp-section--warm" id="wins" data-nav-section>
+          <div className="wrap sp-trio">
+            <Frame shot={shots.designThinking} size="fill" />
+            <Frame shot={shots.teagan} size="fill" />
+            <Frame shot={shots.web3} size="fill" />
+          </div>
           <div className="wrap">
-            <header className="sp-head">
-              <p className="sp-kicker">First semester</p>
-              <h2>第一學期的成績</h2>
-              <p>成立半年，已經在全國舞台被看見。</p>
-            </header>
-            <ol className="sp-index">
-              {wins.map((item, index) => (
-                <li key={item.title}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <div>
-                    <p className="sp-kicker">{item.kicker}</p>
+            <details className="sp-more">
+              <summary>2027 計畫：年會、黑客松與金融科技教育</summary>
+              <ol className="sp-track">
+                {plans.map((item) => (
+                  <li key={item.n}>
+                    <span>{item.n}</span>
                     <h3>
                       <Keep text={item.title} />
                     </h3>
                     <p>
                       <Keep text={item.body} />
                     </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <PartnerWall />
-
-        <section className="sp-section" id="scene" aria-labelledby="scene-title">
-          <div className="wrap">
-            <header className="sp-head">
-              <p className="sp-kicker">This semester</p>
-              <h2 id="scene-title">課堂上的樣子</h2>
-            </header>
-            <div className="sp-edit">
-              <Frame shot={shots.designThinking} size="lead" />
-              <div className="sp-edit__stack">
-                <Frame shot={shots.teagan} size="fill" />
-                <Frame shot={shots.listening} size="fill" />
-              </div>
-            </div>
-            <div className="sp-trio">
-              <Frame shot={shots.lin} size="fill" />
-              <Frame shot={shots.web3} size="fill" />
-              <Frame shot={shots.esgDiscussion} size="fill" />
-            </div>
-          </div>
-        </section>
-
-        <section className="sp-section" id="edu" data-nav-section>
-          <div className="wrap sp-narrow">
-            <header className="sp-head">
-              <p className="sp-kicker">Financial education</p>
-              <h2>未來方向：金融科技教育</h2>
-              <p>
-                <Keep text="金管會正把金融教育從「宣導」推向「系統化扎根」，並明確點名青年、校園、數位金融與弱勢族群。這正是 FTL 下一步要投入的地方。" />
-              </p>
-            </header>
-            <div className="sp-fold">
-              {policies.map((item) => (
-                <details key={item.title}>
-                  <summary>
-                    <time dateTime={item.date}>{item.date}</time>
-                    <Keep text={item.title} />
-                  </summary>
-                  <p>
-                    <Keep text={item.detail} />
-                  </p>
-                </details>
-              ))}
-            </div>
-            <details className="sp-more">
-              <summary>看 FTL 的對應提案與政策來源</summary>
-            <h3 className="sp-sub">FTL 怎麼接上這個趨勢（提案）</h3>
-            <div className="sp-map">
-              {alignment.map((row) => (
-                <div className="sp-map__row" key={row.policy}>
-                  <p>
-                    <Keep text={row.policy} />
-                  </p>
-                  <p>
-                    <Keep text={row.plan} />
-                  </p>
-                </div>
-              ))}
-            </div>
-            <div className="sp-sources">
-              {sources.map((item) => (
-                <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer">
-                  <span>
-                    {item.site}
-                    <span aria-hidden="true"> · </span>
-                    <time dateTime={item.date}>{item.date}</time>
-                  </span>
-                  <Keep text={item.title} />
-                </a>
-              ))}
-            </div>
-            </details>
-          </div>
-        </section>
-
-        <section className="sp-section sp-section--cloud" id="plans" data-nav-section>
-          <div className="wrap">
-            <header className="sp-head">
-              <p className="sp-kicker">2027</p>
-              <h2>2027 計畫與經費用途</h2>
-              <p>
-                <Keep text="支持會員的經費用在年會、金融科技黑客松，以及金融科技教育。各項日期、規模與合作對象確認後公布；還沒有數字的地方標成規劃中。" />
-              </p>
-            </header>
-            <ol className="sp-track">
-              {plans.map((item) => (
-                <li key={item.n}>
-                  <span>{item.n}</span>
-                  <h3>
-                    <Keep text={item.title} />
-                  </h3>
-                  <p>
-                    <Keep text={item.body} />
-                  </p>
-                </li>
-              ))}
-            </ol>
-
-            <details className="sp-more">
-              <summary>看完整計畫：六項持續活動、經費用途、兩個學期</summary>
-            <h3 className="sp-sub">2027 年會繼續跑的六件事</h3>
-            <div className="sp-bento">
-              {program.map((item) => {
-                const parts = splitSentence(item.body);
-                return (
+                  </li>
+                ))}
+              </ol>
+              <h3 className="sp-sub">持續進行的六件事</h3>
+              <div className="sp-bento">
+                {program.map((item) => (
                   <article key={item.title}>
                     <h3>
                       <Keep text={item.title} />
                     </h3>
                     <p>
-                      <Keep text={parts.lead} />
+                      <Keep text={splitSentence(item.body).lead} />
                     </p>
-                    {parts.more ? (
-                      <details>
-                        <summary>完整說明</summary>
-                        <p>
-                          <Keep text={item.body} />
-                        </p>
-                      </details>
-                    ) : null}
                   </article>
-                );
-              })}
-            </div>
-
-            <h3 className="sp-sub">經費怎麼用</h3>
-            <p className="sp-note">不列百分比，也不列各項金額。確認之後才公布。</p>
-            <dl className="sp-funds">
-              {fundUses.map((item) => (
-                <div key={item.title}>
-                  <dt>
-                    <Keep text={item.title} />
-                  </dt>
-                  <dd>
-                    <Keep text={item.detail} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <h3 className="sp-sub">兩個學期</h3>
-            <div className="sp-two">
-              {semesters.map((item) => (
-                <article key={item.code}>
-                  <p className="sp-kicker">{item.code}</p>
-                  <h3>
-                    <Keep text={item.when} />
-                  </h3>
-                  <p>
-                    <Keep text={item.body} />
-                  </p>
-                </article>
-              ))}
-            </div>
-
-            </details>
-
-            <h3 className="sp-sub">支持者怎麼收到消息</h3>
-            <ol className="sp-updates">
-              {updates.map((item, index) => (
-                <li key={item.title}>
-                  <span>{index + 1}</span>
-                  <div>
+                ))}
+              </div>
+              <h3 className="sp-sub">兩個學期</h3>
+              <div className="sp-two">
+                {semesters.map((item) => (
+                  <article key={item.code}>
+                    <p className="sp-kicker">{item.code}</p>
                     <h3>
-                      <Keep text={item.title} />
+                      <Keep text={item.when} />
                     </h3>
+                    <p>
+                      <Keep text={item.body} />
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </details>
+            <details className="sp-more">
+              <summary>為什麼是金融科技教育：金管會政策與 FTL 的對應</summary>
+              <div className="sp-fold">
+                {policies.map((item) => (
+                  <details key={item.title}>
+                    <summary>
+                      <time dateTime={item.date}>{item.date}</time>
+                      <Keep text={item.title} />
+                    </summary>
                     <p>
                       <Keep text={item.detail} />
                     </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="sp-duo sp-duo--inset">
-            <Frame shot={shots.esgPitch} size="lead" />
-            <Frame shot={shots.cantonPitch} size="lead" />
-          </div>
-          <div className="wrap sp-wide">
-            <Frame shot={shots.demo} size="wide" />
-          </div>
-        </section>
-
-        <section className="sp-section" id="why" data-nav-section>
-          <div className="wrap sp-why">
-            <p className="sp-kicker">Why now</p>
-            <h2>為什麼是現在</h2>
-              <p>
-                <Keep text="成立以來，FTL 靠社員的投入，以及校友、師長的支持一步步走到今天。我們還沒有建立企業支持制度，今天是第一次對外開放支持方案。" />
-              </p>
-              <p className="sp-why__invite">
-                <Keep text="下一年的年會、黑客松與教育計畫已經準備好起跑，誠摯邀請您成為第一批與我們同行的夥伴。" />
-              </p>
-          </div>
-        </section>
-
-        <section className="sp-section sp-section--cloud" id="tiers" data-nav-section>
-          <div className="wrap">
-            <header className="sp-head">
-              <p className="sp-kicker">Membership</p>
-              <h2>支持方案</h2>
-              <p>權益為提案版本，最終以 FTL 公告為準。會員效期暫定至 2027/12/31，續約方式確認後公布。以下權益適用於方案 A；方案 B 只致謝，不附對價。</p>
-            </header>
-            <MedalRing tier={tier} onPick={chooseTier} />
-            <GoalMeter />
-            <AmountPicker amount={amount} onChange={chooseAmount} />
-            <div className="sp-tiers" role="group" aria-label="選擇支持級別">
-              {tierOrder.map((key) => {
-                const item = tiers[key];
-                const on = tier === key;
-                return (
-                  <button key={key} className={`sp-tier sp-tier--${key}${key === "platinum" ? " is-rec" : ""}`} type="button" aria-pressed={on} onClick={() => chooseTier(key)}>
-                    <span className="sp-tier__top">
-                      <span className="sp-tier__name">{item.name}</span>
-                      {key === "platinum" ? <span className="sp-tier__rec">建議</span> : null}
-                    </span>
-                    <span className="sp-tier__amount">
-                      <span>NT$</span>
-                      {item.figure}
-                      {item.suffix ? <small>{item.suffix}</small> : null}
-                    </span>
-                    {item.note ? <span className="sp-tier__note">{item.note}</span> : null}
-                    <span className="sp-tier__line">
-                      <Keep text={item.line} />
-                    </span>
-                    <ul>
-                      {item.short.map((benefit) => (
-                        <li key={benefit}>
-                          <Keep text={benefit} />
-                        </li>
-                      ))}
-                    </ul>
-                    <span className="sp-tier__state">{on ? "已選擇" : "選擇此級"}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="sp-compareblock">
-              <div className="sp-compareblock__head">
-                <h3>完整權益比較</h3>
-                <p>
-                  目前預覽：<strong>{selected.name}</strong> {amountMatchesTier ? `NT$${formatAmount(amount ?? 0)}` : selected.amount}
-                </p>
-              </div>
-              <div className="sp-matrix-wrap" tabIndex={0} role="region" aria-label="支持方案權益比較表">
-                <table className="sp-matrix">
-                  <caption className="sp-sr">金級、白金級、翡翠級、鑽石級權益比較。點欄位標題可切換預覽。</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">權益</th>
-                      {tierOrder.map((key) => (
-                        <th key={key} scope="col" className={tier === key ? "is-on" : undefined}>
-                          <button type="button" aria-pressed={tier === key} onClick={() => chooseTier(key)}>
-                            <span className="sp-matrix__name">
-                              {tiers[key].name}
-                              {key === "platinum" ? <em>建議</em> : null}
-                            </span>
-                            <span className="sp-matrix__price">{tiers[key].amount}</span>
-                          </button>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {matrix.map((row) => (
-                      <tr key={row.benefit}>
-                        <th scope="row">
-                          <Keep text={row.benefit} />
-                        </th>
-                        {tierOrder.map((key) => (
-                          <td key={key} className={tier === key ? "is-on" : undefined}>
-                            <Keep text={row.values[key]} />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <ul className="sp-compare">
-                {matrix.map((row) => (
-                  <li key={row.benefit}>
-                    <p>
-                      <Keep text={row.benefit} />
-                    </p>
-                    <div>
-                      {tierOrder.map((key) => (
-                        <span key={key} className={`sp-compare__cell sp-compare__cell--${key}`} data-on={tier === key ? "true" : "false"}>
-                          <b>
-                            {tiers[key].name}
-                            {key === "platinum" ? " · 建議" : ""}
-                          </b>
-                          <Keep text={row.values[key]} />
-                        </span>
-                      ))}
-                    </div>
-                  </li>
+                  </details>
                 ))}
-              </ul>
-              <p className="sp-note">新聞刊登與否由媒體決定；業師場次由 FTL 依課程安排。</p>
-            </div>
+              </div>
+              <div className="sp-map">
+                {alignment.map((row) => (
+                  <div className="sp-map__row" key={row.policy}>
+                    <p>
+                      <Keep text={row.policy} />
+                    </p>
+                    <p>
+                      <Keep text={row.plan} />
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="sp-sources">
+                {sources.map((item) => (
+                  <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer">
+                    <span>
+                      {item.site}
+                      <span aria-hidden="true"> · </span>
+                      <time dateTime={item.date}>{item.date}</time>
+                    </span>
+                    <Keep text={item.title} />
+                  </a>
+                ))}
+              </div>
+            </details>
           </div>
         </section>
 
-        <SupporterWall />
+        <Invitation />
 
         <section className="sp-section" id="cert" data-nav-section>
           <div className="wrap">
             <header className="sp-head">
               <p className="sp-kicker">Certificate</p>
               <h2>分級感謝狀</h2>
-              <p>
-                莊重、值得收藏的版面，依級別蓋上
-                <span className="sp-phrase">金、</span>
-                <span className="sp-phrase">白金、</span>
-                <span className="sp-phrase">翡翠、</span>
-                <span className="sp-phrase">鑽石</span>
-                專屬印章。此為示意，正式版另行設計。
-              </p>
+              <p>依一年合計金額，蓋上金、白金、翡翠、鑽石專屬印章。此為示意，正式版另行設計。</p>
             </header>
             <div className="sp-cert">
               <div className="sp-cert__copy">
@@ -574,13 +500,6 @@ export function SupportPage() {
                   <span>{selected.amount}</span>
                 </p>
                 <p className="sp-cert__line">{selected.line}</p>
-                <ul className="sp-plain">
-                  {selected.benefits.map((item) => (
-                    <li key={item}>
-                      <Keep text={item} />
-                    </li>
-                  ))}
-                </ul>
                 <div className="sp-field">
                   <label htmlFor={holderId}>預覽感謝狀抬頭</label>
                   <input id={holderId} value={holder} maxLength={24} placeholder="○○○　或公司名稱" autoComplete="off" onChange={(event) => setHolder(event.target.value)} />
@@ -594,110 +513,7 @@ export function SupportPage() {
           </div>
         </section>
 
-        <section className="sp-section sp-section--cloud" id="flow" data-nav-section>
-          <div className="wrap">
-            <header className="sp-head">
-              <p className="sp-kicker">How to support</p>
-              <h2>支持流程</h2>
-              <p>五個步驟。點一步，看這一階段要做什麼。</p>
-            </header>
-            <ol className="sp-flow">
-              {steps.map((item, index) => {
-                const on = step === index;
-                return (
-                  <li key={item.title}>
-                    <button type="button" aria-current={on ? "step" : undefined} onClick={() => setStep(index)}>
-                      <span>{index + 1}</span>
-                      <Keep text={item.title} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-            <article className="sp-flow__panel">
-              <p className="sp-kicker">Step {step + 1}</p>
-              <h3>
-                <Keep text={steps[step].title} />
-              </h3>
-              <p>
-                <Keep text={steps[step].detail} />
-              </p>
-              {step === 0 ? (
-                <div className="sp-picks" role="group" aria-label="在流程中選擇級別">
-                  {tierOrder.map((key) => (
-                    <button key={key} type="button" aria-pressed={tier === key} onClick={() => chooseTier(key)}>
-                      <strong>{tiers[key].name}</strong>
-                      <span>{tiers[key].amount}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-              {step === 1 ? <QrPlaceholder /> : null}
-              {step === 2 ? (
-                <div className="sp-picks" role="group" aria-label="選擇付款方式">
-                  <button type="button" aria-pressed={pay === "A"} onClick={() => setPay("A")}>
-                    <strong>方案 A</strong>
-                    <span>社團郵局轉帳 · 不可抵稅</span>
-                  </button>
-                  <button type="button" aria-pressed={pay === "B"} onClick={() => setPay("B")}>
-                    <strong>方案 B</strong>
-                    <span>政大正式捐款 · 只致謝</span>
-                  </button>
-                </div>
-              ) : null}
-              <p className="sp-flow__now">
-                目前選擇：{selectedLabel} · {pay === "A" ? "方案 A" : "方案 B"}
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <section className="sp-section" id="pay" data-nav-section>
-          <div className="wrap">
-            <header className="sp-head">
-              <p className="sp-kicker">Payment</p>
-              <h2>兩種付款方式</h2>
-              <p>帳號不放在這個頁面上。請向配戴識別證的工作人員索取，或來信詢問。</p>
-            </header>
-            <div className="sp-pays" role="group" aria-label="付款方式">
-              <button className="sp-pay" type="button" aria-pressed={pay === "A"} onClick={() => setPay("A")}>
-                <span className="sp-badge sp-badge--no">不可抵稅</span>
-                <h3>方案 A　社團郵局帳戶</h3>
-                <p className="sp-pay__fit">適合想快速完成、不需要抵稅收據的朋友。</p>
-                <dl>
-                  <div><dt>怎麼付</dt><dd>工作人員以紙卡或私訊提供帳戶資訊。轉帳後於登記表填帳號末 5 碼。頁面不放帳號。</dd></div>
-                  <div><dt>證明</dt><dd>社團收款證明。</dd></div>
-                  <div><dt>抵稅</dt><dd>不可抵稅。這筆款項不是捐給學校，拿不到政大收據。</dd></div>
-                  <div><dt>經費到位</dt><dd>立即。</dd></div>
-                  <div><dt>權益</dt><dd>所選級別的完整權益。</dd></div>
-                </dl>
-              </button>
-              <button className="sp-pay" type="button" aria-pressed={pay === "B"} onClick={() => setPay("B")}>
-                <span className="sp-badge">學校收據 · 只致謝</span>
-                <h3>方案 B　政大正式捐款</h3>
-                <p className="sp-pay__fit">適合需要正式收據的個人或企業。致謝而已，沒有對價回饋。</p>
-                <dl>
-                  <div><dt>怎麼付</dt><dd>透過政大捐政網或捐政意願書，用途指定「政大金融科技創新實驗室社團活動」。</dd></div>
-                  <div><dt>證明</dt><dd>政大秘書處正式收據。</dd></div>
-                  <div><dt>抵稅</dt><dd>政大收據依所得稅法第 17、36 條可全額列舉扣除。指定給 FTL 是否照常開立，向秘書處確認中。</dd></div>
-                  <div><dt>經費到位</dt><dd>進校務基金，社團依校內程序動支（時程待確認）。</dd></div>
-                  <div><dt>權益</dt><dd>只有致謝：感謝狀與感謝名單。不提供品牌露出、主講、評審或職缺轉發。</dd></div>
-                </dl>
-              </button>
-            </div>
-            <aside className="sp-callout">
-              <h3>關於抵稅</h3>
-              <p>直接匯入社團郵局帳戶的款項不是捐給學校，拿不到政大收據，不能抵稅。需要收據的朋友，請在現場告訴工作人員，我們協助轉介政大正式捐款管道。</p>
-              <p>
-                <a href={TAX_PDF} target="_blank" rel="noopener noreferrer">政大捐政網：抵稅說明（PDF，另開新頁）</a>
-                <span aria-hidden="true"> · </span>
-                <a href={RULE_PDF} target="_blank" rel="noopener noreferrer">政大捐贈規定（PDF，另開新頁）</a>
-              </p>
-            </aside>
-          </div>
-        </section>
-
-        <section className="sp-section sp-section--warm" id="faq" data-nav-section>
+        <section className="sp-section sp-section--cloud" id="faq" data-nav-section>
           <div className="wrap sp-narrow">
             <header className="sp-head">
               <p className="sp-kicker">FAQ</p>
@@ -718,33 +534,34 @@ export function SupportPage() {
           </div>
         </section>
 
-        <section className="sp-section" id="contact" data-nav-section>
+        <section className="sp-section" id="contact">
           <div className="wrap sp-contact">
             <div>
               <p className="sp-kicker">Contact</p>
               <h2>聯絡我們</h2>
               <p className="sp-prose">謝謝您，讓金融科技的未來有您一份。</p>
               <dl className="sp-contact__list">
+                <div><dt>LINE</dt><dd><a href={LINE_URL} target="_blank" rel="noopener noreferrer">FTL 官方 LINE</a></dd></div>
                 <div><dt>Email</dt><dd><a href="mailto:nccufintechlab@gmail.com">nccufintechlab@gmail.com</a></dd></div>
-                <div><dt>官網</dt><dd><a href="https://nccufintechlab.tw" target="_blank" rel="noopener noreferrer">nccufintechlab.tw</a></dd></div>
                 <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/nccufintechlab/" target="_blank" rel="noopener noreferrer">@nccufintechlab</a></dd></div>
                 <div><dt>指導單位</dt><dd>政治大學商學院金融科技研究中心</dd></div>
               </dl>
             </div>
-            <QrPlaceholder />
           </div>
         </section>
 
         <section className="sp-close">
           <div className="wrap">
             <h2>
-              <Keep text="2027，從第一批支持者開始。" />
+              <Keep text="2027，從第一批 FTL 之友開始。" />
             </h2>
-            <a className="sp-btn" href="#tiers">回到支持方案</a>
+            <a className="sp-btn sp-btn--foil" href={LINE_URL} target="_blank" rel="noopener noreferrer">
+              加 LINE 支持 FTL
+            </a>
             <p>本頁由 FTL 學生社團製作，並非國立政治大學官方網頁。</p>
           </div>
         </section>
-        <StickyCta amount={amount} />
+        <StickyCta amount={amount} mode={mode} />
       </main>
     </SitePageShell>
   );
@@ -834,17 +651,5 @@ function Frame({ shot, size = "plain" }: { shot: Shot; size?: "plain" | "lead" |
         <time dateTime={shot.date}>{shot.date}</time>
       </figcaption>
     </figure>
-  );
-}
-
-function QrPlaceholder() {
-  return (
-    <div className="sp-qr">
-      <div className="sp-qr__mark" aria-hidden="true"><span>尚未提供</span></div>
-      <div>
-        <p className="sp-qr__title">登記 QR Code 尚未建立</p>
-        <p>這是佔位，不是可掃描的條碼。請洽現場配戴識別證的 FTL 工作人員，或寫信至 nccufintechlab@gmail.com。</p>
-      </div>
-    </div>
   );
 }
