@@ -25,6 +25,18 @@ test("support proposal keeps the payment, tax, and identity rules", () => {
   assert.doesNotMatch(source, /nccu-logo|政大校徽|大學識別/);
 });
 
+test("support certificate preview follows the club template without a school seal or signature", () => {
+  const cert = readFileSync("src/components/support/Certificate.tsx", "utf8");
+  assert.match(cert, /預覽示意/);
+  assert.match(cert, /您的姓名/);
+  assert.match(cert, /FTL Supporter Membership/);
+  assert.match(cert, /感謝狀/);
+  assert.match(cert, /方澤享/);
+  assert.doesNotMatch(cert, /NT\$|6,000|12,000|36,000/);
+  assert.doesNotMatch(cert, /nccu-logo|政大校徽|大學識別/);
+  assert.doesNotMatch(cert, /signature|手寫簽名/);
+});
+
 test("support photos are committed files and omit the unapproved group shot", () => {
   const page = readFileSync("src/components/support/photos.ts", "utf8");
   const files = [...page.matchAll(/file: "([^"]+\.jpg)"/g)].map((match) => match[1]);
