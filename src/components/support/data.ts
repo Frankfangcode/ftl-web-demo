@@ -21,8 +21,8 @@ export const tiers: Record<TierKey, Tier> = {
   bronze: {
     key: "bronze",
     name: "銅級",
-    amount: "NT$1,000",
-    figure: "1,000",
+    amount: "NT$6,000",
+    figure: "6,000",
     line: "成為 FTL 的第一批支持者",
     seal: "#C4844A",
     sealDeep: "#8A5426",
@@ -37,8 +37,8 @@ export const tiers: Record<TierKey, Tier> = {
   silver: {
     key: "silver",
     name: "銀級",
-    amount: "NT$2,000",
-    figure: "2,000",
+    amount: "NT$12,000",
+    figure: "12,000",
     line: "走進課堂，認識下一代金融科技人才",
     seal: "#C5CDD6",
     sealDeep: "#5E6974",
@@ -53,8 +53,8 @@ export const tiers: Record<TierKey, Tier> = {
   gold: {
     key: "gold",
     name: "金級",
-    amount: "NT$5,000",
-    figure: "5,000",
+    amount: "NT$36,000",
+    figure: "36,000",
     line: "與 FTL 一起打造年會與黑客松",
     seal: "#F0C85A",
     sealDeep: "#8A6A12",
@@ -176,13 +176,74 @@ export const sources = [
 ];
 
 export const plans = [
-  { n: "01", title: "FTL 年會", body: "匯集校友、業師與學生，展示年度專案成果，也讓企業直接認識人才。" },
-  { n: "02", title: "金融科技黑客松", body: "以企業真實題目出題，跨系組隊、限時實作，產出可以落地的原型。" },
-  { n: "03", title: "金融科技教育", body: "把講座和工作坊變成入門課程，帶給資源較少的學生，讓金融科技不只屬於少數人。" },
+  { n: "01", title: "FTL 年會", body: "匯集校友、業師與學生，展示年度專案成果，也讓企業直接認識人才。日期、規模與合作對象規劃中。" },
+  { n: "02", title: "金融科技黑客松", body: "以企業真實題目出題，跨系組隊、限時實作，產出可以落地的原型。題目方向包含普惠金融與金融教育。日期與合作對象規劃中。" },
+  { n: "03", title: "金融科技教育", body: "把講座和工作坊變成入門課程，開放給全校，也帶給資源較少的學生。合作學校確認中，規模規劃中。" },
+];
+
+export const program: { icon: "users" | "mic" | "form" | "seal" | "book" | "flag"; title: string; body: string }[] = [
+  {
+    icon: "users",
+    title: "社課",
+    body: "維持跨系社課。本學期已經做過的題目包括設計思考、AI 時代的商業模式、ESG 與普惠金融、Web3、穩定幣與 RWA、去中心化金融量化，以及智慧銀行。2027 年沿用社課節奏，各場日期與講者規劃中。",
+  },
+  {
+    icon: "mic",
+    title: "業界講座",
+    body: "請業師進課堂。本學期的講座形式包括 Canton Foundation 專題、ESG 與普惠金融、去中心化金融量化投資，以及智慧銀行。2027 年繼續辦業界講座，場次規劃中。",
+  },
+  {
+    icon: "form",
+    title: "實作工作坊",
+    body: "從痛點到原型。本學期有設計思考工作坊，以及 AI × 金融科技實作工作坊，小組上台展示作品。2027 年繼續辦實作，場次規劃中。",
+  },
+  {
+    icon: "seal",
+    title: "競賽輔導",
+    body: "本學期「政好有我」隊在朝陽科技大學全國金融科技校園創新創意競賽獲優良獎，另有兩隊通過法國巴黎人壽 Cardif InsurHack 初賽。2027 年持續輔導競賽，並辦一場以企業真實題目出題的黑客松，普惠金融與金融教育會放進題目。賽事檔期規劃中。",
+  },
+  {
+    icon: "book",
+    title: "讀書會／交流",
+    body: "全英文讀書會與交流繼續辦。9/30《Nexus》讀書會有 49 人參加，其中 13 位國際生。2027 年的書單與場次規劃中。",
+  },
+  {
+    icon: "flag",
+    title: "成果發表",
+    body: "2026.12.09 期末成果展「連結未來 CONNECT FUTURE」是這個學期的發表。2027 年以年會匯集校友、業師與學生，展示年度專案。日期規劃中。",
+  },
+];
+
+export const fundUses = [
+  { title: "年會與成果發表", detail: "場地、成果展示與交流。金額規劃中。" },
+  { title: "黑客松與競賽輔導", detail: "出題、評審與學生實作。金額規劃中。" },
+  { title: "社課、業界講座與工作坊", detail: "把本學期已經在跑的社課節奏繼續辦下去。金額規劃中。" },
+  { title: "讀書會與交流", detail: "全英文讀書會與社員交流。金額規劃中。" },
+  { title: "金融科技教育", detail: "入門課程、高中職營與弱勢學生的數位金融體驗課。合作學校確認中，金額規劃中。" },
+];
+
+export const semesters = [
+  {
+    code: "115-2",
+    when: "2027 年春季",
+    body: "社課、業界講座、實作工作坊、讀書會與交流繼續進行。年會、黑客松的日期、規模與合作對象規劃中。",
+  },
+  {
+    code: "116-1",
+    when: "2027 年秋季",
+    body: "成果發表，以及把講座與工作坊整理成入門課程。高中職金融科技營的合作學校確認中，時程規劃中。",
+  },
+];
+
+export const updates = [
+  { title: "確認信", detail: "入帳流程走完後，以 Email 寄出確認。方案 A 由社團開立收款證明，方案 B 由政大秘書處開立收據。" },
+  { title: "感謝狀", detail: "確認入帳後寄出，或在下次活動當面致贈。寄送時程待確認。" },
+  { title: "公開致謝", detail: "依所選級別安排感謝名單與貼文。登記時可以選擇匿名。" },
+  { title: "經費報告", detail: "年度結束後，向支持會員報告經費用途。" },
 ];
 
 export const steps = [
-  { title: "選擇級別", detail: "銅級 NT$1,000、銀級 NT$2,000、金級 NT$5,000。" },
+  { title: "選擇級別", detail: "銅級 NT$6,000、銀級 NT$12,000、金級 NT$36,000。" },
   {
     title: "填寫支持登記",
     detail: "掃描現場 QR Code 或洽 FTL 工作人員：姓名／公司、級別、聯絡方式、收據或感謝狀抬頭、是否同意公開致謝。",

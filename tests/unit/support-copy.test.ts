@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const source = [
   "src/components/support/data.ts",
@@ -15,9 +15,22 @@ test("support proposal keeps the payment, tax, and identity rules", () => {
   assert.match(source, /不可抵稅/);
   assert.match(source, /並非國立政治大學官方網頁/);
   assert.match(source, /登記 QR Code 尚未建立/);
+  assert.match(source, /尚未提供/);
+  assert.match(source, /向秘書處確認中/);
+  assert.doesNotMatch(source, /陳顯立|ai-business-class-group/);
   assert.match(source, /202612010002/);
   assert.match(source, /金融科技發展路徑圖（2\.0）/);
   assert.doesNotMatch(source, /審閱備註/);
   assert.doesNotMatch(source, /局號|劃撥帳號|帳號[:：\s]*\d/);
   assert.doesNotMatch(source, /nccu-logo|政大校徽|大學識別/);
+});
+
+test("support photos are committed files and omit the unapproved group shot", () => {
+  const page = readFileSync("src/components/support/photos.ts", "utf8");
+  const files = [...page.matchAll(/file: "([^"]+\.jpg)"/g)].map((match) => match[1]);
+  assert.ok(files.length >= 10);
+  assert.ok(!files.includes("2026-09-23-ai-business-class-group.jpg"));
+  for (const file of files) {
+    assert.equal(existsSync(`public/support-photos/${file}`), true, file);
+  }
 });
