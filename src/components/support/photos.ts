@@ -115,3 +115,5 @@ export const shots = {
     height: 1012,
   },
 } as const satisfies Record<string, Shot>;
+
+export type ShotKey = keyof typeof shots;

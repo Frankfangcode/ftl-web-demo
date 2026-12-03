@@ -5,6 +5,7 @@ import { SitePageShell } from "@/components/layout/SitePageShell";
 import { withBasePath } from "@/lib/site-data";
 import { Certificate } from "@/components/support/Certificate";
 import { AmountPicker } from "@/components/support/AmountPicker";
+import { GoalMeter, Invitation, PartnerWall, StickyCta, SupporterWall } from "@/components/support/Extras";
 import { shots, type Shot } from "@/components/support/photos";
 import {
   alignment,
@@ -128,8 +129,8 @@ export function SupportPage() {
                 <span className="sp-phrase">首度對外開放支持會員</span>
               </p>
               <div className="sp-hero__cta">
-                <a className="sp-btn" href="#tiers">選擇支持級別</a>
-                <a className="sp-textlink" href="#flow">看支持流程</a>
+                <a className="sp-btn sp-btn--foil" href="#tiers">成為 2027 支持者</a>
+                <a className="sp-textlink" href="#invite">12/9 成果展邀請函</a>
               </div>
             </div>
           </div>
@@ -150,6 +151,8 @@ export function SupportPage() {
             ))}
           </dl>
         </section>
+
+        <Invitation />
 
         <nav className="sp-jump" aria-label="本頁章節">
           <div className="wrap sp-jump__row">
@@ -221,6 +224,8 @@ export function SupportPage() {
           </div>
         </section>
 
+        <PartnerWall />
+
         <section className="sp-section" id="scene" aria-labelledby="scene-title">
           <div className="wrap">
             <header className="sp-head">
@@ -264,6 +269,8 @@ export function SupportPage() {
                 </details>
               ))}
             </div>
+            <details className="sp-more">
+              <summary>看 FTL 的對應提案與政策來源</summary>
             <h3 className="sp-sub">FTL 怎麼接上這個趨勢（提案）</h3>
             <div className="sp-map">
               {alignment.map((row) => (
@@ -289,6 +296,7 @@ export function SupportPage() {
                 </a>
               ))}
             </div>
+            </details>
           </div>
         </section>
 
@@ -315,6 +323,8 @@ export function SupportPage() {
               ))}
             </ol>
 
+            <details className="sp-more">
+              <summary>看完整計畫：六項持續活動、經費用途、兩個學期</summary>
             <h3 className="sp-sub">2027 年會繼續跑的六件事</h3>
             <div className="sp-bento">
               {program.map((item) => {
@@ -370,6 +380,8 @@ export function SupportPage() {
               ))}
             </div>
 
+            </details>
+
             <h3 className="sp-sub">支持者怎麼收到消息</h3>
             <ol className="sp-updates">
               {updates.map((item, index) => (
@@ -416,6 +428,7 @@ export function SupportPage() {
               <h2>支持方案</h2>
               <p>權益為提案版本，最終以 FTL 公告為準。會員效期暫定至 2027/12/31，續約方式確認後公布。以下權益適用於方案 A；方案 B 只致謝，不附對價。</p>
             </header>
+            <GoalMeter />
             <AmountPicker amount={amount} onChange={chooseAmount} />
             <div className="sp-tiers" role="group" aria-label="選擇支持級別">
               {tierOrder.map((key) => {
@@ -515,6 +528,8 @@ export function SupportPage() {
             </div>
           </div>
         </section>
+
+        <SupporterWall />
 
         <section className="sp-section" id="cert" data-nav-section>
           <div className="wrap">
@@ -714,6 +729,7 @@ export function SupportPage() {
             <p>本頁由 FTL 學生社團製作，並非國立政治大學官方網頁。</p>
           </div>
         </section>
+        <StickyCta amount={amount} />
       </main>
     </SitePageShell>
   );
