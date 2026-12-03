@@ -174,7 +174,7 @@ export function SupportPage() {
           <Frame shot={shots.ibmGroup} size="lead" />
         </div>
 
-        <section className="sp-section sp-section--cloud" id="wins" data-nav-section>
+        <section className="sp-section sp-section--warm" id="wins" data-nav-section>
           <div className="wrap">
             <header className="sp-head">
               <p className="sp-kicker">First semester</p>
@@ -362,7 +362,7 @@ export function SupportPage() {
                 const item = tiers[key];
                 const on = tier === key;
                 return (
-                  <button key={key} className={`sp-tier${key === "platinum" ? " is-rec" : ""}`} type="button" aria-pressed={on} onClick={() => setTier(key)}>
+                  <button key={key} className={`sp-tier sp-tier--${key}${key === "platinum" ? " is-rec" : ""}`} type="button" aria-pressed={on} onClick={() => setTier(key)}>
                     <span className="sp-tier__top">
                       <span className="sp-tier__name">{item.name}</span>
                       {key === "platinum" ? <span className="sp-tier__rec">建議</span> : null}
@@ -373,7 +373,9 @@ export function SupportPage() {
                       {item.suffix ? <small>{item.suffix}</small> : null}
                     </span>
                     {item.note ? <span className="sp-tier__note">{item.note}</span> : null}
-                    <span className="sp-tier__line">{item.line}</span>
+                    <span className="sp-tier__line">
+                      <TierLine text={item.line} />
+                    </span>
                     <ul>
                       {item.short.map((benefit) => (
                         <li key={benefit}>{benefit}</li>
@@ -456,7 +458,14 @@ export function SupportPage() {
             <header className="sp-head">
               <p className="sp-kicker">Certificate</p>
               <h2>分級感謝狀</h2>
-              <p>莊重、值得收藏的版面，依級別蓋上金、白金、翡翠、鑽石專屬印章。此為示意，正式版另行設計。</p>
+              <p>
+                莊重、值得收藏的版面，依級別蓋上
+                <span className="sp-phrase">金、</span>
+                <span className="sp-phrase">白金、</span>
+                <span className="sp-phrase">翡翠、</span>
+                <span className="sp-phrase">鑽石</span>
+                專屬印章。此為示意，正式版另行設計。
+              </p>
             </header>
             <div className="sp-cert">
               <div className="sp-cert__copy">
@@ -589,7 +598,7 @@ export function SupportPage() {
           </div>
         </section>
 
-        <section className="sp-section sp-section--cloud" id="faq" data-nav-section>
+        <section className="sp-section sp-section--warm" id="faq" data-nav-section>
           <div className="wrap sp-narrow">
             <header className="sp-head">
               <p className="sp-kicker">FAQ</p>
@@ -632,6 +641,17 @@ export function SupportPage() {
         </section>
       </main>
     </SitePageShell>
+  );
+}
+
+function TierLine({ text }: { text: string }) {
+  const at = text.indexOf("，");
+  if (at === -1) return text;
+  return (
+    <>
+      <span>{text.slice(0, at + 1)}</span>
+      <span>{text.slice(at + 1)}</span>
+    </>
   );
 }
 
