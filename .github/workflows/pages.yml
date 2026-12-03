@@ -1,11 +1,13 @@
 # 正式站：main 推送、手動、或後台發布（repository_dispatch: content-updated）都會
 # 從 Supabase 拉內容 → build → 部署到 GitHub Pages，並把新快照 commit 回 main。
-# 沒有設 SUPABASE secrets 時，pull-content 什麼都不做，沿用 repo 內的快照。
+# 沒有設 SUPABASE secrets 時，pull-content 什麼都不做，沿用 repo 內的快照，
+# 再從線上站補齊快照引用、但沒進 git 的圖片。Pull request 只建置並跑路徑檢查，不部署。
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
     inputs:
       use_saved_content:
@@ -22,7 +24,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -31,7 +33,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          # 正式部署永遠建 main。Pull request 要建這支分支，路徑檢查才驗得到這次的修改。
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -45,21 +48,36 @@ jobs:
       - run: npm run typecheck
       - run: node scripts/check-internal-links.mjs
       - run: npm run test:unit
+      - name: Restore public images referenced by the committed snapshot
+        run: node scripts/sync-public-media.ts
+      - name: Resolve Pages base path
+        id: base
+        run: |
+          # 社團自訂網域把 out/ 掛在網址根目錄。這個 fork 沒有自訂網域，
+          # GitHub Pages 專案站掛在 /ftl-web-demo/，資產路徑必須帶這個前綴。
+          if [ "${{ github.repository_owner }}" = "nccufintechlab" ]; then
+            echo "path=" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=/ftl-web-demo" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build (public Supabase config baked in for /admin/)
         env:
-          # The custom domain serves out/ at /, without the repository prefix.
-          NEXT_PUBLIC_BASE_PATH: ""
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.base.outputs.path }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
         run: npm run build
-      - name: Verify custom-domain asset and navigation paths
+      - name: Verify published asset and navigation paths
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.base.outputs.path }}
         run: node --test tests/export/custom-domain.test.mjs
       - run: touch out/.nojekyll
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: out
       - name: Commit refreshed snapshot
-        if: ${{ !inputs.use_saved_content }}
+        if: ${{ github.event_name != 'pull_request' && !inputs.use_saved_content }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -70,6 +88,7 @@ jobs:
           git pull --rebase --autostash origin main   # 建置會弄髒 next-env.d.ts 等自動檔，autostash 先收起來
           git push
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:

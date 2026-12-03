@@ -55,6 +55,7 @@ export function HomePage() {
                   <a className="btn btn--lg" href={withBasePath("/review-2026/")}><Icon name="sparkle" /><span data-en="2026 Review" suppressHydrationWarning>2026 成果回顧展</span></a>
                   {/* 12/9 連結未來年度成果展線上海報展廳：靜態頁放在 public/expo-2026/ */}
                   <a className="btn btn--lg" href={withBasePath("/expo-2026/")}><Icon name="sparkle" /><span data-en="12/9 Poster Expo" suppressHydrationWarning>12/9 線上海報展</span></a>
+                  <a className="btn btn--lg" href={withBasePath("/support/")}><span data-en="2027 Sponsorship" suppressHydrationWarning>2027 支持會員</span></a>
                 </div>
               </div>
               <LogoDraw />

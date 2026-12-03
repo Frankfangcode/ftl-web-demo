@@ -217,6 +217,8 @@ a{ color:inherit }
 @media (max-width:640px){ .brand__id{ display:none } }
 .nav__links{ display:flex; align-items:center; gap:var(--s5); margin-left:auto }
 .nav__link{ position:relative; color:var(--ink-2); text-decoration:none; font-size:.94rem; font-weight:500; white-space:nowrap; padding:6px 0; transition:color var(--dur) ease }
+/* 八個項目在 1024px 會擠出橫向捲軸；這個寬度區間把間距收一點，寬螢幕維持原樣 */
+@media (max-width:1120px){ .nav__links{ gap:12px } .nav__link{ font-size:.86rem } }
 .nav__link:hover,.nav__link[aria-current="page"]{ color:var(--ink) }
 .nav__link::after{ content:''; position:absolute; left:50%; right:50%; bottom:0; height:2px; border-radius:2px; background:var(--b); transition:left var(--dur) var(--ease), right var(--dur) var(--ease) }
 .nav__link[aria-current="page"]::after{ left:0; right:0 }
@@ -542,6 +544,7 @@ a{ color:inherit }
 .footer__list a:hover{ color:var(--b-ink) }
 .footer__bar{ background:none }
 .footer__bottom{ display:flex; align-items:center; justify-content:space-between; gap:var(--s4); flex-wrap:wrap; padding-block:var(--s5) var(--s6); font-size:.88rem; color:var(--ink-3) }
+.footer__note{ flex-basis:100%; color:var(--ink-2) }
 .social{ display:flex; gap:var(--s2); margin-top:var(--s4) }
 .social a{ width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:rgba(255,255,255,.78); box-shadow:var(--glass-hi), var(--shadow-soft); color:var(--ink-2);
   transition:color var(--dur) ease, background-color var(--dur) ease, transform 150ms var(--ease) }

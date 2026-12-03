@@ -3,19 +3,31 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// Exercise the generated artifact, not the source configuration: Pages serves
-// out/ at the custom domain root. A stale basePath must fail before deployment.
-test("custom-domain pages reference assets and navigation present in the export", () => {
-  for (const page of ["index.html", "about/index.html"]) {
+// Empty on the club custom domain (out/ is the site root). Project Pages, including
+// this fork, prefix every root-relative URL with /ftl-web-demo while files stay at out/.
+const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
+
+function exportedFile(urlPath) {
+  let pathname = new URL(urlPath, "https://nccufintechlab.tw").pathname;
+  if (basePath && (pathname === basePath || pathname.startsWith(`${basePath}/`))) {
+    pathname = pathname.slice(basePath.length) || "/";
+  }
+  return join("out", pathname, pathname.endsWith("/") ? "index.html" : "");
+}
+
+// Exercise the generated artifact, not the source configuration.
+test("published pages reference assets and navigation present in the export", () => {
+  for (const page of ["index.html", "about/index.html", "support/index.html"]) {
     const html = readFileSync(join("out", page), "utf8");
     const paths = [...html.matchAll(/(?:src|href)="(\/[^"#]*)"/g)]
       .map((match) => match[1]);
     assert.ok(paths.some((path) => path.endsWith(".css")), `${page}: missing stylesheet`);
     assert.ok(paths.some((path) => path.endsWith(".js")), `${page}: missing scripts`);
     for (const path of new Set(paths)) {
-      const pathname = new URL(path, "https://nccufintechlab.tw").pathname;
-      const file = join("out", pathname, pathname.endsWith("/") ? "index.html" : "");
-      assert.ok(existsSync(file), `${page}: ${pathname} is not served at the domain root`);
+      if (basePath) {
+        assert.ok(path === basePath || path.startsWith(`${basePath}/`), `${page}: ${path} is missing ${basePath}`);
+      }
+      assert.ok(existsSync(exportedFile(path)), `${page}: ${path} is not in the export`);
     }
   }
 });
@@ -52,7 +64,7 @@ test("published robots allows crawling and points to the exported sitemap", () =
 
 // Crawling permission in robots.txt alone is insufficient: HTML must allow indexing.
 test("public pages allow indexing while admin pages remain excluded", () => {
-  const publicPages = ["", "about", "projects", "insights", "resources", "events", "contact", "privacy"];
+  const publicPages = ["", "about", "projects", "insights", "resources", "events", "contact", "privacy", "support"];
   const adminPages = ["admin", "admin/admins", "admin/articles", "admin/events", "admin/partners", "admin/projects", "admin/resources", "admin/settings", "admin/trash", "admin/weekly"];
   for (const [pages, expected] of [[publicPages, ["index", "follow"]], [adminPages, ["noindex", "nofollow"]]]) {
     for (const page of pages) {

@@ -4,7 +4,10 @@ import { TEST_ANON, TEST_URL, USERS, loginAs } from "./helpers";
 import { admin, deleteAndRestore, service } from "./entity-helpers";
 
 test.beforeEach(() => { test.skip(!TEST_URL() || !TEST_ANON() || !service(), "needs SUPABASE_TEST_*"); });
-test.afterEach(async () => { await admin().from("weekly_issues").delete().eq("vol", 99); });
+test.afterEach(async () => {
+  if (!TEST_URL() || !service()) return;
+  await admin().from("weekly_issues").delete().eq("vol", 99);
+});
 
 test("weekly: paste → parse → fix missing → publish stores issue + 3 stories", async ({ page }) => {
   await loginAs(page, USERS.editor);

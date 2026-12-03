@@ -5,7 +5,7 @@ import expoRoutes from "@/data/expo-2026-routes.json";
 export const dynamic = "force-static";
 
 const origin = "https://nccufintechlab.tw";
-const routes = ["", "/about", "/projects", "/insights", "/resources", "/events", "/contact", "/privacy"];
+const routes = ["", "/about", "/projects", "/insights", "/resources", "/events", "/contact", "/privacy", "/support"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
