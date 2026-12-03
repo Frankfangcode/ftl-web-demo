@@ -5,7 +5,7 @@ import { SitePageShell } from "@/components/layout/SitePageShell";
 import { withBasePath } from "@/lib/site-data";
 import { Certificate } from "@/components/support/Certificate";
 import { AmountPicker } from "@/components/support/AmountPicker";
-import { MedalRing } from "@/components/support/MedalRing";
+import { Medal3D } from "@/components/support/Medal3D";
 import { GoalMeter, Invitation, PartnerWall, StickyCta, SupporterWall } from "@/components/support/Extras";
 import { shots, type Shot } from "@/components/support/photos";
 import {
@@ -95,14 +95,6 @@ export function SupportPage() {
             <path d="M-20 760C320 744 620 668 880 560S1260 330 1520 280" stroke="rgba(157,181,236,.32)" />
             <path d="M-20 884C420 862 740 790 1000 676S1350 470 1620 440" stroke="rgba(157,181,236,.22)" />
           </svg>
-          <div className="wrap sp-kv__strip">
-            <span>
-              {/* eslint-disable-next-line @next/next/no-img-element -- 透明標誌 */}
-              <img src={withBasePath("/assets/ftl-logo-light.png")} alt="" width={732} height={690} />
-              NCCU FinTech Innovation Lab
-            </span>
-            <span className="sp-kv__no">No. FTL-2027-SUPPORT</span>
-          </div>
           <div className="wrap sp-kv__body">
             <div className="sp-kv__tw">
               <h1 id="support-hero-title" className="sp-kv__title">
@@ -450,7 +442,7 @@ export function SupportPage() {
               <h2>支持方案</h2>
               <p>權益為提案版本，最終以 FTL 公告為準。會員效期暫定至 2027/12/31，續約方式確認後公布。以下權益適用於方案 A；方案 B 只致謝，不附對價。</p>
             </header>
-            <MedalRing tier={tier} onPick={chooseTier} />
+            <Medal3D tier={tier} holder={holder} onPick={chooseTier} onHolder={setHolder} />
             <GoalMeter />
             <AmountPicker amount={amount} onChange={chooseAmount} />
             <div className="sp-tiers" role="group" aria-label="選擇支持級別">
