@@ -11,9 +11,10 @@ type CertificateProps = {
 };
 
 const TIER_EN: Record<TierKey, string> = {
-  bronze: "Bronze Supporter",
-  silver: "Silver Supporter",
   gold: "Gold Supporter",
+  platinum: "Platinum Supporter",
+  jade: "Jade Supporter",
+  diamond: "Diamond Supporter",
 };
 
 export function Certificate({ tier, holder }: CertificateProps) {

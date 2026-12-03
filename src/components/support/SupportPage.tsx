@@ -33,7 +33,7 @@ const TAX_PDF = "https://donation.nccu.edu.tw/uploads/root/tax_description.pdf";
 const RULE_PDF = "https://donation.nccu.edu.tw/uploads/root/regulation_and_law/NCCU_Fund_Regulation.pdf";
 
 export function SupportPage() {
-  const [tier, setTier] = useState<TierKey>("silver");
+  const [tier, setTier] = useState<TierKey>("platinum");
   const [holder, setHolder] = useState("");
   const [step, setStep] = useState(0);
   const [pay, setPay] = useState<"A" | "B">("A");
@@ -354,7 +354,7 @@ export function SupportPage() {
           <div className="wrap">
             <header className="sp-head">
               <p className="sp-kicker">Membership</p>
-              <h2>三級支持方案</h2>
+              <h2>支持方案</h2>
               <p>權益為提案版本，最終以 FTL 公告為準。會員效期暫定至 2027/12/31，續約方式確認後公布。以下權益適用於方案 A；方案 B 只致謝，不附對價。</p>
             </header>
             <div className="sp-tiers" role="group" aria-label="選擇支持級別">
@@ -362,15 +362,17 @@ export function SupportPage() {
                 const item = tiers[key];
                 const on = tier === key;
                 return (
-                  <button key={key} className={`sp-tier${key === "silver" ? " is-rec" : ""}`} type="button" aria-pressed={on} onClick={() => setTier(key)}>
+                  <button key={key} className={`sp-tier${key === "platinum" ? " is-rec" : ""}`} type="button" aria-pressed={on} onClick={() => setTier(key)}>
                     <span className="sp-tier__top">
                       <span className="sp-tier__name">{item.name}</span>
-                      {key === "silver" ? <span className="sp-tier__rec">建議</span> : null}
+                      {key === "platinum" ? <span className="sp-tier__rec">建議</span> : null}
                     </span>
                     <span className="sp-tier__amount">
                       <span>NT$</span>
                       {item.figure}
+                      {item.suffix ? <small>{item.suffix}</small> : null}
                     </span>
+                    {item.note ? <span className="sp-tier__note">{item.note}</span> : null}
                     <span className="sp-tier__line">{item.line}</span>
                     <ul>
                       {item.short.map((benefit) => (
@@ -382,6 +384,11 @@ export function SupportPage() {
                 );
               })}
             </div>
+            <aside className="sp-custom">
+              <h3>自訂金額</h3>
+              <p>想以其他金額支持，請來信與我們安排。這裡沒有付款表單，金額由社團與您確認。</p>
+              <a href="mailto:nccufintechlab@gmail.com">nccufintechlab@gmail.com</a>
+            </aside>
 
             <div className="sp-compareblock">
               <div className="sp-compareblock__head">
@@ -390,17 +397,17 @@ export function SupportPage() {
                   目前預覽：<strong>{selected.name}</strong> {selected.amount}
                 </p>
               </div>
-              <div className="sp-matrix-wrap" tabIndex={0} role="region" aria-label="三級權益比較表">
-                <table className={`sp-matrix sp-matrix--${tier}`}>
-                  <caption className="sp-sr">銅級、銀級、金級權益比較。點欄位標題可切換預覽。</caption>
+              <div className="sp-matrix-wrap" tabIndex={0} role="region" aria-label="支持方案權益比較表">
+                <table className="sp-matrix">
+                  <caption className="sp-sr">金級、白金級、翡翠級、鑽石級權益比較。點欄位標題可切換預覽。</caption>
                   <thead>
                     <tr>
                       <th scope="col">權益</th>
                       {tierOrder.map((key) => (
-                        <th key={key} scope="col">
+                        <th key={key} scope="col" className={tier === key ? "is-on" : undefined}>
                           <button type="button" aria-pressed={tier === key} onClick={() => setTier(key)}>
                             {tiers[key].name}
-                            {key === "silver" ? <em>建議</em> : null}
+                            {key === "platinum" ? <em>建議</em> : null}
                             <span>{tiers[key].amount}</span>
                           </button>
                         </th>
@@ -411,9 +418,11 @@ export function SupportPage() {
                     {matrix.map((row) => (
                       <tr key={row.benefit}>
                         <th scope="row">{row.benefit}</th>
-                        <td>{row.bronze}</td>
-                        <td>{row.silver}</td>
-                        <td>{row.gold}</td>
+                        {tierOrder.map((key) => (
+                          <td key={key} className={tier === key ? "is-on" : undefined}>
+                            {row.values[key]}
+                          </td>
+                        ))}
                       </tr>
                     ))}
                   </tbody>
@@ -428,9 +437,9 @@ export function SupportPage() {
                         <span key={key} data-on={tier === key ? "true" : "false"}>
                           <b>
                             {tiers[key].name}
-                            {key === "silver" ? " · 建議" : ""}
+                            {key === "platinum" ? " · 建議" : ""}
                           </b>
-                          {row[key]}
+                          {row.values[key]}
                         </span>
                       ))}
                     </div>
@@ -447,7 +456,7 @@ export function SupportPage() {
             <header className="sp-head">
               <p className="sp-kicker">Certificate</p>
               <h2>分級感謝狀</h2>
-              <p>莊重、值得收藏的版面，依級別蓋上銅、銀、金專屬印章。此為示意，正式版另行設計。</p>
+              <p>莊重、值得收藏的版面，依級別蓋上金、白金、翡翠、鑽石專屬印章。此為示意，正式版另行設計。</p>
             </header>
             <div className="sp-cert">
               <div className="sp-cert__copy">
@@ -617,7 +626,7 @@ export function SupportPage() {
         <section className="sp-close">
           <div className="wrap">
             <h2>2027，從第一批支持者開始。</h2>
-            <a className="sp-btn" href="#tiers">回到三級方案</a>
+            <a className="sp-btn" href="#tiers">回到支持方案</a>
             <p>本頁由 FTL 學生社團製作，並非國立政治大學官方網頁。</p>
           </div>
         </section>

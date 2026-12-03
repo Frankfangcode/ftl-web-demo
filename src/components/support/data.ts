@@ -1,13 +1,15 @@
 // 文案來自 FTL 2027 支持會員方案初稿。給內部看的註記不進頁面。
 // 方案 B 只致謝、不附對價；抵稅只按初稿對「政大正式捐款」的寫法描述。
 
-export type TierKey = "bronze" | "silver" | "gold";
+export type TierKey = "gold" | "platinum" | "jade" | "diamond";
 
 export type Tier = {
   key: TierKey;
   name: string;
   amount: string;
   figure: string;
+  suffix?: string;
+  note?: string;
   line: string;
   seal: string;
   sealDeep: string;
@@ -15,69 +17,84 @@ export type Tier = {
   benefits: string[];
 };
 
-export const tierOrder: TierKey[] = ["bronze", "silver", "gold"];
+export const tierOrder: TierKey[] = ["gold", "platinum", "jade", "diamond"];
 
 export const tiers: Record<TierKey, Tier> = {
-  bronze: {
-    key: "bronze",
-    name: "銅級",
-    amount: "NT$6,000",
-    figure: "6,000",
+  gold: {
+    key: "gold",
+    name: "金級",
+    amount: "NT$10,000",
+    figure: "10,000",
     line: "成為 FTL 的第一批支持者",
-    seal: "#C4844A",
-    sealDeep: "#8A5426",
-    short: ["銅章感謝狀", "官網與 IG 感謝名單", "FTL 活動邀請"],
+    seal: "#F0C85A",
+    sealDeep: "#8A6A12",
+    short: ["金章感謝狀", "官網與 IG 感謝名單", "FTL 活動邀請"],
     benefits: [
-      "FTL 分級感謝狀（銅章）",
+      "FTL 分級感謝狀（金章）",
       "官網與 IG 年度感謝名單（姓名或公司名）",
       "受邀參加 FTL 公開活動（成果展、年會）",
       "活動現場與政大學生交流",
     ],
   },
-  silver: {
-    key: "silver",
-    name: "銀級",
-    amount: "NT$12,000",
-    figure: "12,000",
+  platinum: {
+    key: "platinum",
+    name: "白金級",
+    amount: "NT$30,000",
+    figure: "30,000",
     line: "走進課堂，認識下一代金融科技人才",
-    seal: "#C5CDD6",
+    seal: "#E4EAF0",
     sealDeep: "#5E6974",
-    short: ["銅級全部權益，感謝狀改為銀章", "IG 感謝貼文", "優先受邀擔任社課業師"],
+    short: ["所有金級回饋，感謝狀改為白金章", "IG 感謝貼文", "優先受邀擔任社課業師"],
     benefits: [
-      "銅級全部權益，感謝狀改為銀章",
+      "所有金級回饋，感謝狀改為白金章",
       "IG 感謝貼文（合併貼文）",
       "優先受邀擔任社課業師或工作坊評審",
       "在業師課與工作坊中直接與學生交流",
     ],
   },
-  gold: {
-    key: "gold",
-    name: "金級",
-    amount: "NT$36,000",
-    figure: "36,000",
+  jade: {
+    key: "jade",
+    name: "翡翠級",
+    amount: "NT$100,000",
+    figure: "100,000",
+    note: "約 US$3,000",
     line: "與 FTL 一起打造年會與黑客松",
-    seal: "#F0C85A",
-    sealDeep: "#8A6A12",
-    short: ["銀級全部權益，感謝狀改為金章", "年會與黑客松主視覺列名", "專屬貼文與新聞稿致謝"],
+    seal: "#7DCEC4",
+    sealDeep: "#0E6E68",
+    short: ["所有白金級回饋", "年會與黑客松主視覺列名", "專屬貼文與新聞稿致謝"],
     benefits: [
-      "銀級全部權益，感謝狀改為金章",
+      "所有白金級回饋，感謝狀改為翡翠章",
       "IG 專屬感謝貼文，新聞稿與校內新聞投稿致謝列名",
       "年會、黑客松主視覺與感謝牆列名（品牌 Logo 或姓名）",
       "可主講一場社課，或擔任黑客松評審",
       "專屬交流時段，職缺與實習資訊轉發給社員",
     ],
   },
+  diamond: {
+    key: "diamond",
+    name: "鑽石級",
+    amount: "NT$160,000 以上",
+    figure: "160,000",
+    suffix: "以上",
+    note: "約 US$5,000",
+    line: "可洽談客製合作",
+    seal: "#D7E4FF",
+    sealDeep: "#08256B",
+    short: ["所有翡翠級回饋", "可洽談客製合作"],
+    benefits: ["所有翡翠級回饋，感謝狀改為鑽石章", "可洽談客製合作"],
+  },
 };
 
-export const matrix: { benefit: string; bronze: string; silver: string; gold: string }[] = [
-  { benefit: "FTL 感謝狀（分級蓋章）", bronze: "銅章", silver: "銀章", gold: "金章" },
-  { benefit: "官網＋IG 年度感謝名單", bronze: "✓", silver: "✓", gold: "✓" },
-  { benefit: "FTL 公開活動邀請", bronze: "✓", silver: "✓", gold: "✓" },
-  { benefit: "IG 感謝貼文", bronze: "—", silver: "合併貼文", gold: "專屬貼文" },
-  { benefit: "新聞稿／校內新聞投稿致謝列名", bronze: "—", silver: "—", gold: "✓" },
-  { benefit: "年會、黑客松主視覺與感謝牆列名", bronze: "—", silver: "—", gold: "✓" },
-  { benefit: "受邀擔任社課業師／評審", bronze: "—", silver: "優先邀請", gold: "可主講一場或擔任黑客松評審" },
-  { benefit: "接觸政大學生", bronze: "活動現場交流", silver: "業師課與工作坊", gold: "專屬交流時段＋職缺轉發" },
+export const matrix: { benefit: string; values: Record<TierKey, string> }[] = [
+  { benefit: "FTL 感謝狀（分級蓋章）", values: { gold: "金章", platinum: "白金章", jade: "翡翠章", diamond: "鑽石章" } },
+  { benefit: "官網＋IG 年度感謝名單", values: { gold: "✓", platinum: "✓", jade: "✓", diamond: "✓" } },
+  { benefit: "FTL 公開活動邀請", values: { gold: "✓", platinum: "✓", jade: "✓", diamond: "✓" } },
+  { benefit: "IG 感謝貼文", values: { gold: "—", platinum: "合併貼文", jade: "專屬貼文", diamond: "專屬貼文" } },
+  { benefit: "新聞稿／校內新聞投稿致謝列名", values: { gold: "—", platinum: "—", jade: "✓", diamond: "✓" } },
+  { benefit: "年會、黑客松主視覺與感謝牆列名", values: { gold: "—", platinum: "—", jade: "✓", diamond: "✓" } },
+  { benefit: "受邀擔任社課業師／評審", values: { gold: "—", platinum: "優先邀請", jade: "可主講一場或擔任黑客松評審", diamond: "可主講一場或擔任黑客松評審" } },
+  { benefit: "接觸政大學生", values: { gold: "活動現場交流", platinum: "業師課與工作坊", jade: "專屬交流時段＋職缺轉發", diamond: "專屬交流時段＋職缺轉發" } },
+  { benefit: "客製合作", values: { gold: "—", platinum: "—", jade: "—", diamond: "可洽談" } },
 ];
 
 export const metrics = [
@@ -243,7 +260,7 @@ export const updates = [
 ];
 
 export const steps = [
-  { title: "選擇級別", detail: "銅級 NT$6,000、銀級 NT$12,000、金級 NT$36,000。" },
+  { title: "選擇級別", detail: "金級 NT$10,000、白金級 NT$30,000、翡翠級 NT$100,000、鑽石級 NT$160,000 以上。其他金額请来信安排。" },
   {
     title: "填寫支持登記",
     detail: "掃描現場 QR Code 或洽 FTL 工作人員：姓名／公司、級別、聯絡方式、收據或感謝狀抬頭、是否同意公開致謝。",
@@ -292,7 +309,7 @@ export const jump = [
   { id: "edu", label: "金融科技教育" },
   { id: "plans", label: "2027 計畫" },
   { id: "why", label: "為什麼是現在" },
-  { id: "tiers", label: "三級方案" },
+  { id: "tiers", label: "支持方案" },
   { id: "cert", label: "感謝狀" },
   { id: "flow", label: "支持流程" },
   { id: "pay", label: "付款方式" },
