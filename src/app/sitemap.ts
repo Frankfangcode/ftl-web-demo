@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export const dynamic = "force-static";
 
 const origin = "https://nccufintechlab.tw";
-const routes = ["", "/about", "/projects", "/insights", "/resources", "/events", "/contact", "/privacy"];
+const routes = ["", "/about", "/projects", "/insights", "/resources", "/events", "/contact", "/privacy", "/support"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route) => ({ url: `${origin}${route}/`, changeFrequency: "weekly" }));

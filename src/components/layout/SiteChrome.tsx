@@ -109,6 +109,7 @@ function FooterColumn({ title, en, items }: {
 }
 
 export function SiteFooter() {
+  const onSupport = normalizePath(usePathname()) === "/support/";
   const logoSrc = withBasePath("/assets/ftl-logo.png");
   return (
     <footer id="site-footer" className="footer">
@@ -128,6 +129,7 @@ export function SiteFooter() {
           <FooterColumn title="探索" en="Explore" items={[
             { href: "/about/", zh: "關於我們", en: "About" },
             { href: "/about/#membership", zh: "社員相關資訊", en: "Membership" },
+            { href: "/support/", zh: "2027 支持會員", en: "2027 Sponsorship" },
             { href: "/events/", zh: "活動", en: "Events" },
             { href: "/events/#blockchain", zh: "區塊鏈基礎系列課程", en: "Blockchain series" },
             { href: "/projects/", zh: "專案", en: "Projects" },
@@ -150,6 +152,7 @@ export function SiteFooter() {
         <div className="wrap footer__bottom">
           <span><span data-en="© 2026 NCCU FinTech Innovation Lab" suppressHydrationWarning>© 2026 政大金融科技創新實驗室</span> · <a href={withBasePath("/privacy/")} data-en="Privacy" suppressHydrationWarning>隱私權政策</a></span>
           <span data-en="Guided by the NCCU College of Commerce FinTech Research Center" suppressHydrationWarning>政大商學院金融科技研究中心 指導成立</span>
+          {onSupport ? <span className="footer__note" data-en="This page is made by the FTL student club. It is not an official NCCU website." suppressHydrationWarning>本頁由 FTL 學生社團製作，並非國立政治大學官方網頁。</span> : null}
         </div>
       </div>
     </footer>

@@ -4,6 +4,7 @@ import { admin, service } from "./entity-helpers";
 
 test.beforeEach(() => { test.skip(!TEST_URL() || !TEST_ANON() || !service(), "needs SUPABASE_TEST_*"); });
 test.afterEach(async () => {
+  if (!TEST_URL() || !service()) return;
   const { data } = await admin().from("settings").select("data").eq("id", "default").single();
   await admin().from("settings").update({ data: { ...data!.data, semester: { ...data!.data.semester, code: "115-1" } } }).eq("id", "default");
 });

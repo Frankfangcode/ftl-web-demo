@@ -53,6 +53,7 @@ export function HomePage() {
                   <a className="btn btn--lg" href={withBasePath("/about/#membership")} data-en="Membership info" suppressHydrationWarning>社員相關資訊</a>
                   {/* 2026 社團評鑑成果回顧展：靜態頁放在 public/review-2026/ */}
                   <a className="btn btn--lg" href={withBasePath("/review-2026/")}><Icon name="sparkle" /><span data-en="2026 Review" suppressHydrationWarning>2026 成果回顧展</span></a>
+                  <a className="btn btn--lg" href={withBasePath("/support/")}><span data-en="2027 Sponsorship" suppressHydrationWarning>2027 支持會員</span></a>
                 </div>
               </div>
               <LogoDraw />

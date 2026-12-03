@@ -7,6 +7,7 @@ const admin = () => createClient(TEST_URL()!, service()!, { auth: { persistSessi
 
 test.beforeEach(() => { test.skip(!TEST_URL() || !TEST_ANON() || !service(), "needs SUPABASE_TEST_*"); });
 test.afterEach(async () => {
+  if (!TEST_URL() || !service()) return;
   // 清掉測試建立的資料，seed 的 4 個合作對象不動
   await admin().from("partners").delete().like("data->>zh", "E2E%");
   const { data: files } = await admin().storage.from("media").list("partners");

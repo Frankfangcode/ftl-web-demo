@@ -1,0 +1,240 @@
+// 文案來自 FTL 2027 支持會員方案初稿。給內部看的註記不進頁面。
+// 方案 B 只致謝、不附對價；抵稅只按初稿對「政大正式捐款」的寫法描述。
+
+export type TierKey = "bronze" | "silver" | "gold";
+
+export type Tier = {
+  key: TierKey;
+  name: string;
+  amount: string;
+  figure: string;
+  line: string;
+  seal: string;
+  sealDeep: string;
+  short: string[];
+  benefits: string[];
+};
+
+export const tierOrder: TierKey[] = ["bronze", "silver", "gold"];
+
+export const tiers: Record<TierKey, Tier> = {
+  bronze: {
+    key: "bronze",
+    name: "銅級",
+    amount: "NT$1,000",
+    figure: "1,000",
+    line: "成為 FTL 的第一批支持者",
+    seal: "#C4844A",
+    sealDeep: "#8A5426",
+    short: ["銅章感謝狀", "官網與 IG 感謝名單", "FTL 活動邀請"],
+    benefits: [
+      "FTL 分級感謝狀（銅章）",
+      "官網與 IG 年度感謝名單（姓名或公司名）",
+      "受邀參加 FTL 公開活動（成果展、年會）",
+      "活動現場與政大學生交流",
+    ],
+  },
+  silver: {
+    key: "silver",
+    name: "銀級",
+    amount: "NT$2,000",
+    figure: "2,000",
+    line: "走進課堂，認識下一代金融科技人才",
+    seal: "#C5CDD6",
+    sealDeep: "#5E6974",
+    short: ["銅級全部權益，感謝狀改為銀章", "IG 感謝貼文", "優先受邀擔任社課業師"],
+    benefits: [
+      "銅級全部權益，感謝狀改為銀章",
+      "IG 感謝貼文（合併貼文）",
+      "優先受邀擔任社課業師或工作坊評審",
+      "在業師課與工作坊中直接與學生交流",
+    ],
+  },
+  gold: {
+    key: "gold",
+    name: "金級",
+    amount: "NT$5,000",
+    figure: "5,000",
+    line: "與 FTL 一起打造年會與黑客松",
+    seal: "#F0C85A",
+    sealDeep: "#8A6A12",
+    short: ["銀級全部權益，感謝狀改為金章", "年會與黑客松主視覺列名", "專屬貼文與新聞稿致謝"],
+    benefits: [
+      "銀級全部權益，感謝狀改為金章",
+      "IG 專屬感謝貼文，新聞稿與校內新聞投稿致謝列名",
+      "年會、黑客松主視覺與感謝牆列名（品牌 Logo 或姓名）",
+      "可主講一場社課，或擔任黑客松評審",
+      "專屬交流時段，職缺與實習資訊轉發給社員",
+    ],
+  },
+};
+
+export const matrix: { benefit: string; bronze: string; silver: string; gold: string }[] = [
+  { benefit: "FTL 感謝狀（分級蓋章）", bronze: "銅章", silver: "銀章", gold: "金章" },
+  { benefit: "官網＋IG 年度感謝名單", bronze: "✓", silver: "✓", gold: "✓" },
+  { benefit: "FTL 公開活動邀請", bronze: "✓", silver: "✓", gold: "✓" },
+  { benefit: "IG 感謝貼文", bronze: "—", silver: "合併貼文", gold: "專屬貼文" },
+  { benefit: "新聞稿／校內新聞投稿致謝列名", bronze: "—", silver: "—", gold: "✓" },
+  { benefit: "年會、黑客松主視覺與感謝牆列名", bronze: "—", silver: "—", gold: "✓" },
+  { benefit: "受邀擔任社課業師／評審", bronze: "—", silver: "優先邀請", gold: "可主講一場或擔任黑客松評審" },
+  { benefit: "接觸政大學生", bronze: "活動現場交流", silver: "業師課與工作坊", gold: "專屬交流時段＋職缺轉發" },
+];
+
+export const metrics = [
+  { value: "14", label: "個系所", detail: "成員來源" },
+  { value: "13", label: "位幹部", detail: "社長 方澤享 Frank" },
+  { value: "20", label: "位專案生", detail: "另有旁聽生 6 位" },
+  { value: "5", label: "個專案組", detail: "本學期" },
+];
+
+export const domains = ["投資財富管理", "永續金融", "數位資產", "支付與轉帳", "保險科技", "Web3"];
+
+export const semester = [
+  "5 場業界講座",
+  "3 場實作工作坊",
+  "全英文國際讀書會，本地生與國際生一起參加",
+  "合作夥伴：臺灣區塊鏈愛好者協會（TABEI）、好廣告數據、市民永續、台灣金融研訓院、Canton Network",
+];
+
+export const wins = [
+  {
+    kicker: "全國賽事",
+    title: "全國金融科技校園創新創意競賽",
+    body: "2026 年朝陽科技大學主辦，全國 62 隊、9 校參賽。「政好有我」隊作品《ClaimMate 理賠有伴》獲優良獎。",
+  },
+  {
+    kicker: "產學黑客松",
+    title: "法國巴黎人壽 Cardif InsurHack",
+    body: "第四屆校園黑客松，FTL 兩隊通過初賽，晉級下一階段。",
+  },
+  {
+    kicker: "課堂回饋",
+    title: "社課的口碑",
+    body: "9/23 校友講座課後滿意度 96%；9/30《Nexus》全英文讀書會 49 人參與，其中 13 位國際生。",
+  },
+];
+
+export const policies = [
+  {
+    date: "2026-12-01",
+    title: "金融知識普及工作第八期推動計畫（116–118 年）",
+    detail:
+      "新設「投資教育、校園教育、社會教育、數位金融」四大工作群；宣導結合 AI 應用與 AI 詐騙辨識；落實青年基本法強化青年金融素養；協助培育校外金融教育講師、辦理金融教育營隊。第七期已辦 2 萬餘場、逾 200 萬人次參加。",
+  },
+  {
+    date: "2026-12-01",
+    title: "金融教育納入永續金融評鑑「社會支柱指標」",
+    detail:
+      "同一計畫將金融機構跨域合作推動金融教育列入永續金融評鑑項目，也規劃與教育部合作，替完成金融教育課程或競賽得獎的學生核發學習證明。",
+  },
+  {
+    date: "2023-08-15",
+    title: "金融科技發展路徑圖（2.0）",
+    detail:
+      "4 大推動面向包含「深化輔導資源及人才培育」與「提升金融包容性及數位金融普及」；推動「數位金融無障礙推展計畫」，並提醒弱勢消費者可能面臨更大的數位金融落差。",
+  },
+  {
+    date: "2025-11-13",
+    title: "數位金融服務包容性指引",
+    detail: "讓樂齡者、身心障礙者與不熟悉數位操作的民眾，都能以簡單易懂、無障礙、可負擔的方式使用數位金融服務。",
+  },
+];
+
+export const alignment: { policy: string; plan: string }[] = [
+  { policy: "青年金融素養", plan: "大學生帶大學生：把講座與工作坊整理成金融科技入門課程，開放給全校" },
+  { policy: "校外講師與金融教育營隊", plan: "社員擔任助教，到資源較少的高中職辦金融科技營（合作學校確認中）" },
+  { policy: "數位金融包容", plan: "為弱勢學生設計數位金融體驗課：電子支付、數位帳戶、防詐" },
+  { policy: "AI 應用與詐騙辨識", plan: "結合保險科技、AI 專案組的作品，做成看得懂的教材" },
+  { policy: "競賽與學習證明", plan: "黑客松設普惠金融與金融教育題目，讓好點子變成原型" },
+];
+
+export const sources = [
+  {
+    title: "金管會發布「金融知識普及工作第八期推動計畫」",
+    site: "金融監督管理委員會",
+    date: "2026-12-01",
+    href: "https://www.fsc.gov.tw/ch/home.jsp?dataserno=202612010002&dtable=News&id=96&mcustomize=news_view.jsp&parentpath=0",
+  },
+  {
+    title: "金融科技發展路徑圖（2.0）",
+    site: "金融監督管理委員會",
+    date: "2023-08-15",
+    href: "https://www.fsc.gov.tw/websitedowndoc?file=chfsc%2F202308161025340.pdf&filedisplay=%E9%87%91%E8%9E%8D%E7%A7%91%E6%8A%80%E7%99%BC%E5%B1%95%E8%B7%AF%E5%BE%91%E5%9C%96%282.0%29.pdf",
+  },
+  {
+    title: "金管會發布「數位金融服務包容性指引」",
+    site: "金融監督管理委員會",
+    date: "2025-11-13",
+    href: "https://www.fsc.gov.tw/ch/home.jsp?dataserno=202511130002&dtable=News&id=96&mcustomize=news_view.jsp&parentpath=0",
+  },
+  {
+    title: "金融教育數位體驗課程（針對數位金融弱勢族群）",
+    site: "金融監督管理委員會",
+    date: "2024-07-01",
+    href: "https://www.fsc.gov.tw/ch/home.jsp?dataserno=202407010001&dtable=News&id=96&mcustomize=news_view.jsp&parentpath=0",
+  },
+];
+
+export const plans = [
+  { n: "01", title: "FTL 年會", body: "匯集校友、業師與學生，展示年度專案成果，也讓企業直接認識人才。" },
+  { n: "02", title: "金融科技黑客松", body: "以企業真實題目出題，跨系組隊、限時實作，產出可以落地的原型。" },
+  { n: "03", title: "金融科技教育", body: "把講座和工作坊變成入門課程，帶給資源較少的學生，讓金融科技不只屬於少數人。" },
+];
+
+export const steps = [
+  { title: "選擇級別", detail: "銅級 NT$1,000、銀級 NT$2,000、金級 NT$5,000。" },
+  {
+    title: "填寫支持登記",
+    detail: "掃描現場 QR Code 或洽 FTL 工作人員：姓名／公司、級別、聯絡方式、收據或感謝狀抬頭、是否同意公開致謝。",
+  },
+  {
+    title: "選擇付款方式",
+    detail: "方案 A 社團郵局帳戶，或方案 B 政大正式捐款。付款資訊由配戴識別證的工作人員私下提供，頁面不放帳號。",
+  },
+  { title: "收到確認", detail: "我們以 Email 寄送確認信；方案 A 由社團開立收款證明，方案 B 由政大秘書處開立收據。" },
+  {
+    title: "感謝狀與致謝",
+    detail: "確認入帳後寄出或在下次活動當面致贈分級感謝狀（時程待確認）。方案 A 再依級別安排感謝名單、貼文與業師邀約；方案 B 只做致謝，不附對價權益。",
+  },
+];
+
+export const faqs = [
+  {
+    q: "捐款可以抵稅嗎？",
+    a: "捐給政大並由政大開立收據的款項，依政大捐政網說明屬於對政府之捐獻，個人依所得稅法第 17 條列舉扣除不受金額限制，營利事業依第 36 條列為費用。指定給 FTL 社團活動能否照常開立同樣的收據，我們正在向政大秘書處確認。匯入社團郵局帳戶的款項不能抵稅。",
+  },
+  {
+    q: "為什麼頁面上沒有帳號？",
+    a: "為了安全，付款資訊只由現場配戴識別證的 FTL 工作人員私下提供，不公開在任何簡報、看板或網頁上。",
+  },
+  {
+    q: "經費會怎麼使用？",
+    a: "用於 2027 年 FTL 年會、金融科技黑客松，以及金融科技教育（包含弱勢學生的金融科技教育）。年度結束後，我們會向支持會員報告經費用途。",
+  },
+  {
+    q: "會員效期多久？",
+    a: "暫定至 2027 年 12 月 31 日，續約方式確認後公布。",
+  },
+  {
+    q: "可以匿名支持嗎？",
+    a: "可以。登記時選擇「匿名」，我們就不會在感謝名單或貼文中公開您的姓名或公司。",
+  },
+  {
+    q: "走政大正式捐款，還有分級權益嗎？",
+    a: "沒有對價權益。政大捐贈規定要求捐贈不得與贈與人有不當利益之聯結，因此方案 B 只以感謝狀與感謝名單致謝，不提供品牌露出、主講場次、評審、職缺轉發或其他回饋。分級權益只適用於方案 A。",
+  },
+];
+
+export const jump = [
+  { id: "about", label: "我們是誰" },
+  { id: "wins", label: "第一學期" },
+  { id: "edu", label: "金融科技教育" },
+  { id: "plans", label: "2027 計畫" },
+  { id: "why", label: "為什麼是現在" },
+  { id: "tiers", label: "三級方案" },
+  { id: "cert", label: "感謝狀" },
+  { id: "flow", label: "支持流程" },
+  { id: "pay", label: "付款方式" },
+  { id: "faq", label: "常見問題" },
+  { id: "contact", label: "聯絡我們" },
+];

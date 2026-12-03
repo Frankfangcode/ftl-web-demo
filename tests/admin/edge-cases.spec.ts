@@ -5,6 +5,7 @@ import { admin, service } from "./entity-helpers";
 // 極端案例：超長文字、特殊字元、壞檔案、重複、邊界數值。每一條都要「被擋下來或安全地存進去」，不能白畫面。
 test.beforeEach(() => { test.skip(!TEST_URL() || !TEST_ANON() || !service(), "needs SUPABASE_TEST_*"); });
 test.afterEach(async () => {
+  if (!TEST_URL() || !service()) return;
   await admin().from("partners").delete().like("data->>zh", "EDGE%");
   await admin().from("events").delete().like("data->>zh", "EDGE%");
   await admin().from("articles").delete().like("data->>title", "EDGE%");
