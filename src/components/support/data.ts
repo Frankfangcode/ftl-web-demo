@@ -8,6 +8,8 @@ export type Tier = {
   name: string;
   amount: string;
   figure: string;
+  /** 此級最低金額（新台幣），金額選擇器用來判斷級別 */
+  minimum: number;
   suffix?: string;
   note?: string;
   line: string;
@@ -25,6 +27,7 @@ export const tiers: Record<TierKey, Tier> = {
     name: "金級",
     amount: "NT$10,000",
     figure: "10,000",
+    minimum: 10000,
     line: "成為 FTL 的第一批支持者",
     seal: "#F0C85A",
     sealDeep: "#8A6A12",
@@ -41,6 +44,7 @@ export const tiers: Record<TierKey, Tier> = {
     name: "白金級",
     amount: "NT$30,000",
     figure: "30,000",
+    minimum: 30000,
     line: "走進課堂，認識下一代金融科技人才",
     seal: "#E4EAF0",
     sealDeep: "#5E6974",
@@ -57,6 +61,7 @@ export const tiers: Record<TierKey, Tier> = {
     name: "翡翠級",
     amount: "NT$100,000",
     figure: "100,000",
+    minimum: 100000,
     note: "約 US$3,000",
     line: "與 FTL 一起打造年會與黑客松",
     seal: "#7DCEC4",
@@ -75,6 +80,7 @@ export const tiers: Record<TierKey, Tier> = {
     name: "鑽石級",
     amount: "NT$160,000 以上",
     figure: "160,000",
+    minimum: 160000,
     suffix: "以上",
     note: "約 US$5,000",
     line: "可洽談客製合作",
@@ -316,3 +322,19 @@ export const jump = [
   { id: "faq", label: "常見問題" },
   { id: "contact", label: "聯絡我們" },
 ];
+
+/** 金額對應的級別；未達金級回傳 null */
+export function tierForAmount(amount: number): TierKey | null {
+  let found: TierKey | null = null;
+  for (const key of tierOrder) {
+    if (amount >= tiers[key].minimum) found = key;
+  }
+  return found;
+}
+
+/** 金額選擇器的五個檔位（上下鍵在這五個之間切換） */
+export const AMOUNT_STEPS = [10000, 30000, 50000, 100000, 150000] as const;
+
+export function formatAmount(amount: number): string {
+  return amount.toLocaleString("en-US");
+}

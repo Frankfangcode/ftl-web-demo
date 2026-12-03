@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { AMOUNT_STEPS, tierForAmount } from "../../src/components/support/data.ts";
 
 const source = [
   "src/components/support/data.ts",
   "src/components/support/SupportPage.tsx",
   "src/components/support/Certificate.tsx",
+  "src/components/support/AmountPicker.tsx",
   "src/components/layout/SiteChrome.tsx",
 ]
   .map((file) => readFileSync(file, "utf8"))
@@ -57,4 +59,13 @@ test("support photos are committed files and omit the unapproved group shot", ()
   for (const file of files) {
     assert.equal(existsSync(`public/support-photos/${file}`), true, file);
   }
+});
+
+test("amount picker steps through the five preset amounts and maps them to tiers", () => {
+  assert.deepEqual([...AMOUNT_STEPS], [10000, 30000, 50000, 100000, 150000]);
+  assert.equal(tierForAmount(5000), null);
+  assert.equal(tierForAmount(10000), "gold");
+  assert.equal(tierForAmount(50000), "platinum");
+  assert.equal(tierForAmount(150000), "jade");
+  assert.equal(tierForAmount(160000), "diamond");
 });
