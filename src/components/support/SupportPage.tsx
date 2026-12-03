@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { SitePageShell } from "@/components/layout/SitePageShell";
 import { withBasePath } from "@/lib/site-data";
 import { Certificate } from "@/components/support/Certificate";
+import { AmountPicker } from "@/components/support/AmountPicker";
 import { shots, type Shot } from "@/components/support/photos";
 import {
   alignment,
@@ -19,6 +20,8 @@ import {
   semesters,
   updates,
   semester,
+  formatAmount,
+  tierForAmount,
   sources,
   steps,
   tierOrder,
@@ -39,7 +42,21 @@ export function SupportPage() {
   const [pay, setPay] = useState<"A" | "B">("A");
   const [section, setSection] = useState("about");
   const holderId = useId();
+  const [amount, setAmount] = useState<number | null>(null);
   const selected = tiers[tier];
+  const amountMatchesTier = amount !== null && tierForAmount(amount) === tier;
+  const selectedLabel = `${selected.name} ${amountMatchesTier ? `NT$${formatAmount(amount ?? 0)}` : selected.amount}`;
+
+  // 選級別時把金額帶到該級門檻
+  const chooseTier = (key: TierKey) => {
+    setTier(key);
+    setAmount(tiers[key].minimum);
+  };
+  const chooseAmount = (value: number | null) => {
+    setAmount(value);
+    const key = value === null ? null : tierForAmount(value);
+    if (key) setTier(key);
+  };
 
   useEffect(() => {
     const nodes = Array.from(document.querySelectorAll<HTMLElement>(".sp [data-nav-section]"));
@@ -399,12 +416,13 @@ export function SupportPage() {
               <h2>支持方案</h2>
               <p>權益為提案版本，最終以 FTL 公告為準。會員效期暫定至 2027/12/31，續約方式確認後公布。以下權益適用於方案 A；方案 B 只致謝，不附對價。</p>
             </header>
+            <AmountPicker amount={amount} onChange={chooseAmount} />
             <div className="sp-tiers" role="group" aria-label="選擇支持級別">
               {tierOrder.map((key) => {
                 const item = tiers[key];
                 const on = tier === key;
                 return (
-                  <button key={key} className={`sp-tier sp-tier--${key}${key === "platinum" ? " is-rec" : ""}`} type="button" aria-pressed={on} onClick={() => setTier(key)}>
+                  <button key={key} className={`sp-tier sp-tier--${key}${key === "platinum" ? " is-rec" : ""}`} type="button" aria-pressed={on} onClick={() => chooseTier(key)}>
                     <span className="sp-tier__top">
                       <span className="sp-tier__name">{item.name}</span>
                       {key === "platinum" ? <span className="sp-tier__rec">建議</span> : null}
@@ -430,17 +448,12 @@ export function SupportPage() {
                 );
               })}
             </div>
-            <aside className="sp-custom">
-              <h3>自訂金額</h3>
-              <p>想以其他金額支持，請來信與我們安排。這裡沒有付款表單，金額由社團與您確認。</p>
-              <a href="mailto:nccufintechlab@gmail.com">nccufintechlab@gmail.com</a>
-            </aside>
 
             <div className="sp-compareblock">
               <div className="sp-compareblock__head">
                 <h3>完整權益比較</h3>
                 <p>
-                  目前預覽：<strong>{selected.name}</strong> {selected.amount}
+                  目前預覽：<strong>{selected.name}</strong> {amountMatchesTier ? `NT$${formatAmount(amount ?? 0)}` : selected.amount}
                 </p>
               </div>
               <div className="sp-matrix-wrap" tabIndex={0} role="region" aria-label="支持方案權益比較表">
@@ -451,7 +464,7 @@ export function SupportPage() {
                       <th scope="col">權益</th>
                       {tierOrder.map((key) => (
                         <th key={key} scope="col" className={tier === key ? "is-on" : undefined}>
-                          <button type="button" aria-pressed={tier === key} onClick={() => setTier(key)}>
+                          <button type="button" aria-pressed={tier === key} onClick={() => chooseTier(key)}>
                             <span className="sp-matrix__name">
                               {tiers[key].name}
                               {key === "platinum" ? <em>建議</em> : null}
@@ -521,7 +534,7 @@ export function SupportPage() {
               <div className="sp-cert__copy">
                 <div className="sp-seg" role="group" aria-label="感謝狀級別">
                   {tierOrder.map((key) => (
-                    <button key={key} type="button" aria-pressed={tier === key} onClick={() => setTier(key)}>
+                    <button key={key} type="button" aria-pressed={tier === key} onClick={() => chooseTier(key)}>
                       {tiers[key].name}
                     </button>
                   ))}
@@ -582,7 +595,7 @@ export function SupportPage() {
               {step === 0 ? (
                 <div className="sp-picks" role="group" aria-label="在流程中選擇級別">
                   {tierOrder.map((key) => (
-                    <button key={key} type="button" aria-pressed={tier === key} onClick={() => setTier(key)}>
+                    <button key={key} type="button" aria-pressed={tier === key} onClick={() => chooseTier(key)}>
                       <strong>{tiers[key].name}</strong>
                       <span>{tiers[key].amount}</span>
                     </button>
@@ -603,7 +616,7 @@ export function SupportPage() {
                 </div>
               ) : null}
               <p className="sp-flow__now">
-                目前選擇：{selected.name} {selected.amount} · {pay === "A" ? "方案 A" : "方案 B"}
+                目前選擇：{selectedLabel} · {pay === "A" ? "方案 A" : "方案 B"}
               </p>
             </article>
           </div>
