@@ -90,12 +90,28 @@ export function SupportPage() {
               width={732}
               height={690}
             />
-            <p className="sp-kicker">NCCU FinTech Innovation Lab · Sponsorship 2027</p>
-            <h1 id="support-hero-title">與 FTL 一起，連結未來</h1>
-            <p className="sp-hero__lead">
-              我們是一群來自 14 個系所的政大學生，把課堂上學的金融科技做成真的作品。2027 年，我們要把這份能量帶出校園：辦年會、辦黑客松，也把金融科技教育帶給資源較少的學生。
+            <p className="sp-kicker sp-hero__kicker">
+              <span className="sp-kicker__line">NCCU FinTech Innovation Lab</span>
+              <span className="sp-kicker__sep" aria-hidden="true">·</span>
+              <span className="sp-kicker__line">Sponsorship 2027</span>
             </p>
-            <p className="sp-hero__when">2026.12.09 期末成果展「連結未來 CONNECT FUTURE」・首度對外開放支持會員</p>
+            <h1 id="support-hero-title">
+              <span className="sp-line">與 FTL 一起，</span>
+              <span className="sp-line">連結未來</span>
+            </h1>
+            <p className="sp-hero__lead">
+              <span className="sp-phrase">我們是一群來自 14 個系所的政大學生，</span>
+              <span className="sp-phrase">把課堂上學的金融科技做成真的作品。</span>
+              <span className="sp-phrase">2027 年，我們要把這份能量帶出校園：</span>
+              <span className="sp-phrase">辦年會、辦黑客松，</span>
+              <span className="sp-phrase">也把金融科技教育帶給資源較少的學生。</span>
+            </p>
+            <p className="sp-hero__when">
+              <span className="sp-line">2026.12.09 期末成果展</span>
+              <span className="sp-line">「連結未來 CONNECT FUTURE」</span>
+              <span className="sp-when__sep" aria-hidden="true">・</span>
+              <span className="sp-line">首度對外開放支持會員</span>
+            </p>
             <div className="sp-hero__cta">
               <a className="sp-btn sp-btn--gold" href="#tiers">選擇支持級別</a>
               <a className="sp-btn sp-btn--ghost" href="#flow">看支持流程</a>
@@ -112,8 +128,8 @@ export function SupportPage() {
             {metrics.map((item) => (
               <div key={item.label}>
                 <dt>
-                  <span>{item.value}</span>
-                  {item.label}
+                  <span className="sp-metrics__value">{item.value}</span>
+                  <span className="sp-metrics__label">{item.label}</span>
                 </dt>
                 <dd>{item.detail}</dd>
               </div>
@@ -493,7 +509,9 @@ export function SupportPage() {
             <article className="sp-flow__panel">
               <p className="sp-kicker sp-kicker--ink">Step {step + 1}</p>
               <h3>{steps[step].title}</h3>
-              <p>{steps[step].detail}</p>
+              <p>
+                <KeepClauses text={steps[step].detail} />
+              </p>
               {step === 0 ? (
                 <div className="sp-flow__picks" role="group" aria-label="在流程中選擇級別">
                   {tierOrder.map((key) => (
@@ -616,6 +634,19 @@ export function SupportPage() {
       </main>
     </SitePageShell>
   );
+}
+
+function KeepClauses({ text }: { text: string }) {
+  const bits = text.split("、");
+  return bits.map((bit, index) => {
+    const chunk = index < bits.length - 1 ? `${bit}、` : bit;
+    const short = [...chunk].length <= 24;
+    return (
+      <span key={`${chunk}-${index}`} className={short ? "sp-phrase" : undefined}>
+        {chunk}
+      </span>
+    );
+  });
 }
 
 function Frame({ shot, wide = false }: { shot: Shot; wide?: boolean }) {
