@@ -17,6 +17,7 @@ export const navItems: NavItem[] = [
   { href: "/projects/", zh: "專案", en: "Projects" },
   { href: "/insights/", zh: "洞察", en: "Insights" },
   { href: "/resources/", zh: "資源", en: "Resources" },
+  { href: "/support/", zh: "支持會員", en: "Support" },
   { href: "/contact/", zh: "聯絡我們", en: "Contact" },
 ];
 

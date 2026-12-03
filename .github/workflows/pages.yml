@@ -45,14 +45,25 @@ jobs:
       - run: npm run typecheck
       - run: node scripts/check-internal-links.mjs
       - run: npm run test:unit
+      - name: Resolve Pages base path
+        id: base
+        run: |
+          # 社團自訂網域把 out/ 掛在網址根目錄。這個 fork 沒有自訂網域，
+          # GitHub Pages 專案站掛在 /ftl-web-demo/，資產路徑必須帶這個前綴。
+          if [ "${{ github.repository_owner }}" = "nccufintechlab" ]; then
+            echo "path=" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=/ftl-web-demo" >> "$GITHUB_OUTPUT"
+          fi
       - name: Build (public Supabase config baked in for /admin/)
         env:
-          # The custom domain serves out/ at /, without the repository prefix.
-          NEXT_PUBLIC_BASE_PATH: ""
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.base.outputs.path }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
         run: npm run build
-      - name: Verify custom-domain asset and navigation paths
+      - name: Verify published asset and navigation paths
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.base.outputs.path }}
         run: node --test tests/export/custom-domain.test.mjs
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v3
