@@ -28,6 +28,7 @@ import {
 } from "@/components/support/data";
 import "./support.css";
 
+const PRIMARY_JUMP = ["about", "wins", "plans", "tiers", "flow", "pay"];
 const TAX_PDF = "https://donation.nccu.edu.tw/uploads/root/tax_description.pdf";
 const RULE_PDF = "https://donation.nccu.edu.tw/uploads/root/regulation_and_law/NCCU_Fund_Regulation.pdf";
 
@@ -133,7 +134,7 @@ export function SupportPage() {
 
         <nav className="sp-jump" aria-label="本頁章節">
           <div className="wrap sp-jump__row">
-            {jump.map((item) => (
+            {jump.filter((item) => PRIMARY_JUMP.includes(item.id)).map((item) => (
               <a key={item.id} href={`#${item.id}`} aria-current={section === item.id ? "true" : undefined}>
                 {item.label}
               </a>
@@ -639,7 +640,7 @@ function Frame({ shot, size = "plain" }: { shot: Shot; size?: "plain" | "lead" |
         alt={shot.alt}
         width={shot.width}
         height={shot.height}
-        loading="lazy"
+        loading="eager"
       />
       <figcaption>
         <span>{shot.activity}</span>
