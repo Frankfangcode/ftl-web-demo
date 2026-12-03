@@ -1602,142 +1602,6 @@
 }
 
 
-/* ═════ 3D 徽章轉盤 ═════ */
-.sp-medals { margin: 0 auto 36px; text-align: center; }
-.sp-medals__stage {
-  --mx: 50%;
-  --my: 40%;
-  position: relative;
-  height: clamp(300px, 42vw, 420px);
-  perspective: 1100px;
-  perspective-origin: 50% 30%;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-  outline-offset: 6px;
-  border-radius: 28px;
-  background: radial-gradient(60% 70% at 50% 35%, rgba(255, 255, 255, 0.9), transparent 70%);
-}
-.sp-medals__stage.is-dragging { cursor: grabbing; }
-.sp-medals__floor {
-  position: absolute;
-  left: 50%;
-  bottom: 8%;
-  width: min(620px, 90%);
-  height: 70px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(24, 43, 101, 0.22), transparent);
-  filter: blur(4px);
-}
-.sp-medals__ring {
-  --r: clamp(120px, 22vw, 230px);
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: 0;
-  height: 0;
-  transform-style: preserve-3d;
-  transform: translateZ(calc(var(--r) * -1)) rotateX(-8deg) rotateY(var(--rot));
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.is-dragging .sp-medals__ring { transition: none; }
-.sp-medals__stage:not(.is-seen) .sp-medals__ring { transform: translateZ(calc(var(--r) * -1)) rotateX(-8deg) rotateY(calc(var(--rot) + 200deg)) scale(0.6); opacity: 0; }
-.sp-medals__stage.is-seen .sp-medals__ring { opacity: 1; transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease; }
-.sp-medal {
-  --size: clamp(150px, 19vw, 210px);
-  position: absolute;
-  left: calc(var(--size) / -2);
-  top: calc(var(--size) / -2);
-  width: var(--size);
-  height: var(--size);
-  transform-style: preserve-3d;
-  transform: rotateY(var(--a)) translateZ(var(--r));
-}
-.sp-medal__spin {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  animation: sp-medal-bob 4s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -1s);
-}
-.sp-medal.is-front .sp-medal__spin { animation: sp-medal-front 5s ease-in-out infinite; }
-.sp-medal__layer {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--edge);
-  transform: translateZ(var(--z));
-}
-.sp-medal__face {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 2px;
-  border-radius: 50%;
-  backface-visibility: hidden;
-  overflow: hidden;
-  background: var(--foil);
-  background-size: 250% 100%;
-  color: var(--deep);
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55), inset 0 -10px 24px rgba(0, 0, 0, 0.18);
-  animation: sp-foil 7s linear infinite;
-}
-.sp-medal__face--front { transform: translateZ(6px); }
-.sp-medal__face--back { transform: rotateY(180deg) translateZ(6px); }
-.sp-medal__ring {
-  position: absolute;
-  inset: 9%;
-  border-radius: 50%;
-  border: 1.5px dashed color-mix(in srgb, var(--deep) 45%, transparent);
-}
-.sp-medal__face small { font-family: var(--geo); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.24em; opacity: 0.8; }
-.sp-medal__face strong { font: 900 clamp(1.6rem, 1.1rem + 1.4vw, 2.3rem) / 1.1 var(--serif); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
-.sp-medal__face em { font: 700 clamp(1.05rem, 0.9rem + 0.5vw, 1.35rem) / 1 var(--cond); font-style: normal; letter-spacing: 0.02em; }
-.sp-medal__face--back img { width: 44%; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.5)) brightness(0.35); }
-.sp-medal__glare {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.75), transparent 45%);
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-}
-.sp-medal--gold { --foil: var(--foil-gold); --edge: #a87916; --deep: #4a3505; }
-.sp-medal--platinum { --foil: var(--foil-platinum); --edge: #6f7c89; --deep: #24313e; }
-.sp-medal--jade { --foil: var(--foil-jade); --edge: #0b5d49; --deep: #063a2c; }
-.sp-medal--diamond { --foil: var(--foil-diamond); --edge: #4a52a8; --deep: #1c2366; }
-.sp-medal.is-front .sp-medal__face--front { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7), inset 0 -10px 24px rgba(0, 0, 0, 0.18), 0 0 40px rgba(255, 220, 140, 0.55); }
-
-.sp-medals__ctrl { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: -10px; }
-.sp-medals__arrow {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 1.6rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.sp-medals__arrow:hover { border-color: var(--ink); }
-.sp-medals__caption { display: grid; min-width: 14rem; }
-.sp-medals__caption strong { color: var(--ink); font: 900 1.35rem/1.3 var(--serif); }
-.sp-medals__caption span { color: var(--muted); font-size: var(--small); }
-.sp .sp-medals__hint { margin-top: 8px; color: var(--muted); font-size: 0.82rem; }
-
-@keyframes sp-medal-bob {
-  0%, 100% { transform: translateY(0) rotateY(-10deg); }
-  50% { transform: translateY(-8px) rotateY(10deg); }
-}
-@keyframes sp-medal-front {
-  0%, 100% { transform: translateY(0) rotateY(-14deg); }
-  50% { transform: translateY(-10px) rotateY(14deg); }
-}
-
 /* 頁面之間的轉場：從 12/9 展廳點進來時，「連結未來」標題會接續變形過來（支援的瀏覽器才有） */
 @view-transition { navigation: auto; }
 .sp-kv__title { view-transition-name: ftl-connect-title; }
@@ -1758,9 +1622,176 @@
 @keyframes sp-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-medal__spin, .sp-medal.is-front .sp-medal__spin, .sp-medal__face { animation: none; }
-  .sp-medals__ring, .sp-medals__stage.is-seen .sp-medals__ring { transition: none; }
-  .sp-medals__stage:not(.is-seen) .sp-medals__ring { transform: translateZ(calc(var(--r) * -1)) rotateX(-8deg) rotateY(var(--rot)); opacity: 1; }
   .sp-section .sp-head, .sp-tier, .sp-seat, .sp-partners__grid li, .sp-ev__run li { animation: none; }
   @view-transition { navigation: none; }
+}
+
+
+/* 頁首在支持會員頁改成深藍，和首屏接成一片 */
+#site-header[data-theme="navy"] { background: #182b65; color: #ece7d8; }
+#site-header[data-theme="navy"] .nav,
+#site-header[data-theme="navy"][data-stuck="true"] .nav { background: #182b65; box-shadow: none; }
+#site-header[data-theme="navy"] .brand__id,
+#site-header[data-theme="navy"] .nav__link { color: rgba(236, 231, 216, 0.78); }
+#site-header[data-theme="navy"] .nav__link:hover,
+#site-header[data-theme="navy"] .nav__link[aria-current="page"] { color: #ece7d8; }
+#site-header[data-theme="navy"] .nav__link::after { background: #c64e3d; }
+#site-header[data-theme="navy"] .lang { background: rgba(236, 231, 216, 0.12); }
+#site-header[data-theme="navy"] .lang__slider { background: #ece7d8; }
+#site-header[data-theme="navy"] .lang__btn { color: rgba(236, 231, 216, 0.75); }
+#site-header[data-theme="navy"] .lang__btn[aria-pressed="true"] { color: #182b65; }
+#site-header[data-theme="navy"] .nav__burger { background: rgba(236, 231, 216, 0.12); color: #ece7d8; box-shadow: none; }
+.sp-kv { padding-top: clamp(20px, 3vw, 40px); }
+.sp-kv__body { margin-top: 0; }
+
+
+/* ═════ 互動 3D 獎章（拖曳帶慣性、點一下翻面、光澤隨角度滑動） ═════ */
+.sp-award {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+  margin-bottom: 36px;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 28px;
+  background: radial-gradient(70% 80% at 30% 40%, #22397e 0%, #0d1a45 70%, #091235 100%);
+  color: var(--cream);
+}
+.sp-award__stage {
+  --size: clamp(220px, 30vw, 340px);
+  position: relative;
+  height: calc(var(--size) * 1.35);
+  display: grid;
+  place-items: center;
+  perspective: 1200px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 22px;
+  outline-offset: 4px;
+}
+.sp-award__stage:active { cursor: grabbing; }
+.sp-award__glow {
+  position: absolute;
+  width: calc(var(--size) * 1.3);
+  height: calc(var(--size) * 1.3);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--m1) 28%, transparent), transparent);
+  filter: blur(10px);
+}
+.sp-award__floor {
+  position: absolute;
+  bottom: 6%;
+  width: calc(var(--size) * 0.9);
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+}
+.sp-award__obj {
+  --t: calc(var(--size) * 0.06);
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.sp-award__edge {
+  --w: calc(3.1416 * var(--size) / 60 + 1.5px);
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: calc(50% - var(--t) / 2);
+  width: var(--w);
+  height: var(--t);
+  transform: rotateZ(var(--a)) translateY(calc(var(--size) / -2 + 0.5px)) rotateX(90deg);
+  background: linear-gradient(90deg, var(--e0), color-mix(in srgb, var(--e1) calc(var(--l) * 100%), var(--e0)), var(--e0));
+  backface-visibility: visible;
+}
+.sp-award__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.sp-award__face--front { transform: translateZ(calc(var(--t) / 2)); }
+.sp-award__face--back {
+  transform: rotateY(180deg) translateZ(calc(var(--t) / 2));
+  display: grid;
+  place-items: center;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at 35% 30%, var(--m1), var(--m2) 55%, var(--m0));
+  box-shadow: inset 0 0 0 calc(var(--size) * 0.03) color-mix(in srgb, var(--m0) 60%, transparent);
+}
+.sp-award__emblem { width: 100%; height: 100%; display: block; }
+.sp-award__shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 46%, rgba(255, 255, 255, 0.1) 54%, transparent 66%);
+  background-size: 300% 100%;
+  background-position: var(--shine, 50%) var(--tilt, 50%);
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.sp-award__dim { position: absolute; inset: 0; border-radius: 50%; background: #000; opacity: var(--dim, 0); pointer-events: none; }
+.sp-award__engrave {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  max-width: 72%;
+  color: color-mix(in srgb, var(--m0) 85%, #000);
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55), 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+.sp-award__engrave small { font-family: var(--geo); font-size: calc(var(--size) * 0.038); font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; }
+.sp-award__engrave strong { font: 900 calc(var(--size) * 0.1) / 1.15 var(--serif); word-break: break-all; }
+.sp-award__engrave em { font: 700 calc(var(--size) * 0.07) / 1 var(--serif); font-style: normal; }
+.sp-award__rule { width: 40%; height: 1px; margin: 4px 0; background: currentColor; opacity: 0.5; }
+.sp-award__date { opacity: 0.8; }
+
+.sp-award__info .sp-kicker { color: #ec8d7a; }
+.sp-award__info h3 { color: var(--cream); font: 900 var(--h3) / 1.25 var(--serif); }
+.sp .sp-award__amount { margin-top: 6px; color: var(--cream); font: 700 clamp(2.4rem, 1.6rem + 2.4vw, 3.6rem) / 1 var(--cond); }
+.sp .sp-award__line { margin-top: 8px; color: #c3cbe3; font-size: var(--small); }
+.sp-award__pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.sp-award__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(236, 231, 216, 0.3);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream);
+  font-weight: 700;
+  cursor: pointer;
+}
+.sp-award__chip i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); }
+.sp-award__chip--gold { --c: var(--foil-gold); }
+.sp-award__chip--platinum { --c: var(--foil-platinum); }
+.sp-award__chip--jade { --c: var(--foil-jade); }
+.sp-award__chip--diamond { --c: var(--foil-diamond); }
+.sp-award__chip[aria-pressed="true"] { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+.sp-award__name { display: grid; gap: 6px; margin-top: 20px; }
+.sp-award__name span { color: #b4b9d0; font-size: 0.82rem; }
+.sp-award__name input {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid rgba(236, 231, 216, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--cream);
+  font: inherit;
+}
+.sp-award__name input::placeholder { color: rgba(236, 231, 216, 0.45); }
+.sp-award__name input:focus { outline: 2px solid #e9b949; outline-offset: 2px; }
+.sp .sp-award__hint { margin-top: 12px; color: #8f98bd; font-size: 0.8rem; }
+@media (max-width: 860px) {
+  .sp-award { grid-template-columns: 1fr; text-align: center; }
+  .sp-award__pick { justify-content: center; }
+  .sp-award__stage { --size: clamp(200px, 62vw, 300px); }
 }
