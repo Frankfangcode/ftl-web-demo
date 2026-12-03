@@ -5,6 +5,8 @@ import { SitePageShell } from "@/components/layout/SitePageShell";
 import { withBasePath } from "@/lib/site-data";
 import { Certificate } from "@/components/support/Certificate";
 import { AmountPicker } from "@/components/support/AmountPicker";
+import { MedalRing } from "@/components/support/MedalRing";
+import { GoalMeter, Invitation, PartnerWall, StickyCta, SupporterWall } from "@/components/support/Extras";
 import { shots, type Shot } from "@/components/support/photos";
 import {
   alignment,
@@ -85,53 +87,74 @@ export function SupportPage() {
   return (
     <SitePageShell>
       <main id="main" className="page sp">
-        <section className="sp-hero" aria-labelledby="support-hero-title">
-          <div className="sp-hero__media">
-            <img
-              className="sp-hero__photo"
-              src={withBasePath(`/support-photos/${shots.cantonGroup.file}`)}
-              alt={shots.cantonGroup.alt}
-              width={shots.cantonGroup.width}
-              height={shots.cantonGroup.height}
-              fetchPriority="high"
-            />
-            <p className="sp-hero__cap">
-              {shots.cantonGroup.activity}
-              <time dateTime={shots.cantonGroup.date}>{shots.cantonGroup.date}</time>
-            </p>
+        <section className="sp-kv" aria-labelledby="support-hero-title">
+          <svg className="sp-kv__lines" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-20 836C300 800 560 728 790 640S1180 452 1440 404" stroke="rgba(198,78,61,.95)" />
+            <path d="M-20 858C320 826 580 750 806 662S1196 478 1452 430" stroke="rgba(198,78,61,.7)" />
+            <path d="M-20 812C280 778 540 704 774 618S1166 428 1430 380" stroke="rgba(198,78,61,.45)" />
+            <path d="M-20 760C320 744 620 668 880 560S1260 330 1520 280" stroke="rgba(157,181,236,.32)" />
+            <path d="M-20 884C420 862 740 790 1000 676S1350 470 1620 440" stroke="rgba(157,181,236,.22)" />
+          </svg>
+          <div className="wrap sp-kv__strip">
+            <span>
+              {/* eslint-disable-next-line @next/next/no-img-element -- 透明標誌 */}
+              <img src={withBasePath("/assets/ftl-logo-light.png")} alt="" width={732} height={690} />
+              NCCU FinTech Innovation Lab
+            </span>
+            <span className="sp-kv__no">No. FTL-2027-SUPPORT</span>
           </div>
-          <div className="sp-hero__panel">
-            <div className="wrap sp-hero__copy">
-              {/* eslint-disable-next-line @next/next/no-img-element -- 透明標誌，不另鋪白底 */}
-              <img className="sp-hero__logo sp-hero__logo--light" src={withBasePath("/assets/ftl-logo-light.png")} alt="" width={732} height={690} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="sp-hero__logo sp-hero__logo--ink" src={withBasePath("/assets/ftl-logo.png")} alt="" width={732} height={690} />
-              <p className="sp-kicker">
-                <span>NCCU FinTech Innovation Lab</span>
-                <span className="sp-kicker__sep" aria-hidden="true">·</span>
-                <span>Sponsorship 2027</span>
-              </p>
-              <h1 id="support-hero-title">
-                <span>與 FTL 一起，</span>
-                <span>連結未來</span>
+          <div className="wrap sp-kv__body">
+            <div className="sp-kv__tw">
+              <h1 id="support-hero-title" className="sp-kv__title">
+                <span>連結</span>
+                <span>未來</span>
+                <span className="sp-sr">FTL 2027 支持會員</span>
               </h1>
-              <p className="sp-lead">
+              <span className="sp-stamp" aria-hidden="true">支持會員</span>
+            </div>
+            <div className="sp-kv__text">
+              <p className="sp-kv__en" lang="en">
+                <span>SUPPORT</span>
+                <span>THE FUTURE</span>
+              </p>
+              <p className="sp-kv__o">政大金融科技創新實驗室</p>
+              <p className="sp-kv__ev">
+                2027 支持會員
+                <br />
+                <span>暨</span>第一次公開募集
+              </p>
+              <p className="sp-kv__lead">
                 <span className="sp-phrase">我們是一群來自 14 個系所的政大學生，</span>
                 <span className="sp-phrase">把課堂上學的金融科技做成真的作品。</span>
-                <span className="sp-phrase">2027 年，我們要把這份能量帶出校園：</span>
-                <span className="sp-phrase">辦年會、辦黑客松，</span>
+                <span className="sp-phrase">2027 年要辦年會、辦黑客松，</span>
                 <span className="sp-phrase">也把金融科技教育帶給資源較少的學生。</span>
               </p>
-              <p className="sp-hero__when">
-                <span className="sp-phrase">2026.12.09 期末成果展</span>
-                <span className="sp-phrase">「連結未來 CONNECT FUTURE」</span>
-                <span className="sp-phrase">首度對外開放支持會員</span>
-              </p>
-              <div className="sp-hero__cta">
-                <a className="sp-btn" href="#tiers">選擇支持級別</a>
-                <a className="sp-textlink" href="#flow">看支持流程</a>
+              <div className="sp-kv__date">
+                <span className="sp-kv__dd">12.09</span>
+                <span className="sp-kv__ds">
+                  <b>2026</b>
+                  <span>成果展當晚</span>
+                  <span>首度對外公開</span>
+                </span>
+              </div>
+              <div className="sp-kv__cta">
+                <a className="sp-btn sp-btn--foil" href="#tiers">成為 2027 支持者</a>
+                <a className="sp-btn sp-btn--ghost" href="#invite">12/9 邀請函</a>
               </div>
             </div>
+            <figure className="sp-kv__poster">
+              <img
+                src={withBasePath(`/support-photos/${shots.cantonGroup.file}`)}
+                alt={shots.cantonGroup.alt}
+                width={shots.cantonGroup.width}
+                height={shots.cantonGroup.height}
+                fetchPriority="high"
+              />
+              <figcaption>
+                {shots.cantonGroup.activity}
+                <time dateTime={shots.cantonGroup.date}>{shots.cantonGroup.date}</time>
+              </figcaption>
+            </figure>
           </div>
         </section>
 
@@ -150,6 +173,8 @@ export function SupportPage() {
             ))}
           </dl>
         </section>
+
+        <Invitation />
 
         <nav className="sp-jump" aria-label="本頁章節">
           <div className="wrap sp-jump__row">
@@ -221,6 +246,8 @@ export function SupportPage() {
           </div>
         </section>
 
+        <PartnerWall />
+
         <section className="sp-section" id="scene" aria-labelledby="scene-title">
           <div className="wrap">
             <header className="sp-head">
@@ -264,6 +291,8 @@ export function SupportPage() {
                 </details>
               ))}
             </div>
+            <details className="sp-more">
+              <summary>看 FTL 的對應提案與政策來源</summary>
             <h3 className="sp-sub">FTL 怎麼接上這個趨勢（提案）</h3>
             <div className="sp-map">
               {alignment.map((row) => (
@@ -289,6 +318,7 @@ export function SupportPage() {
                 </a>
               ))}
             </div>
+            </details>
           </div>
         </section>
 
@@ -315,6 +345,8 @@ export function SupportPage() {
               ))}
             </ol>
 
+            <details className="sp-more">
+              <summary>看完整計畫：六項持續活動、經費用途、兩個學期</summary>
             <h3 className="sp-sub">2027 年會繼續跑的六件事</h3>
             <div className="sp-bento">
               {program.map((item) => {
@@ -370,6 +402,8 @@ export function SupportPage() {
               ))}
             </div>
 
+            </details>
+
             <h3 className="sp-sub">支持者怎麼收到消息</h3>
             <ol className="sp-updates">
               {updates.map((item, index) => (
@@ -416,6 +450,8 @@ export function SupportPage() {
               <h2>支持方案</h2>
               <p>權益為提案版本，最終以 FTL 公告為準。會員效期暫定至 2027/12/31，續約方式確認後公布。以下權益適用於方案 A；方案 B 只致謝，不附對價。</p>
             </header>
+            <MedalRing tier={tier} onPick={chooseTier} />
+            <GoalMeter />
             <AmountPicker amount={amount} onChange={chooseAmount} />
             <div className="sp-tiers" role="group" aria-label="選擇支持級別">
               {tierOrder.map((key) => {
@@ -515,6 +551,8 @@ export function SupportPage() {
             </div>
           </div>
         </section>
+
+        <SupporterWall />
 
         <section className="sp-section" id="cert" data-nav-section>
           <div className="wrap">
@@ -714,6 +752,7 @@ export function SupportPage() {
             <p>本頁由 FTL 學生社團製作，並非國立政治大學官方網頁。</p>
           </div>
         </section>
+        <StickyCta amount={amount} />
       </main>
     </SitePageShell>
   );

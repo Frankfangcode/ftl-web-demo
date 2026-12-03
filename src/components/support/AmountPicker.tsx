@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { AMOUNT_STEPS, formatAmount, tierForAmount, tierOrder, tiers } from "@/components/support/data";
+import { AMOUNT_STEPS, formatAmount, impacts, tierForAmount, tierOrder, tiers } from "@/components/support/data";
+import { shots } from "@/components/support/photos";
+import { withBasePath } from "@/lib/site-data";
 
 // 閃光點的位置固定寫死，伺服器與瀏覽器輸出才一致。
 const SPARKS = [
@@ -37,6 +39,7 @@ export function AmountPicker({ amount, onChange }: Props) {
   // 進度條：以目前金額在五個檔位間的位置計算
   const reached = amount === null ? -1 : AMOUNT_STEPS.filter((v) => v <= amount).length - 1;
   const fill = reached < 0 ? 0 : reached / last;
+  const impactKey = reached < 0 ? undefined : AMOUNT_STEPS[reached];
 
   const draft = amount === null ? "" : formatAmount(amount);
 
@@ -144,6 +147,21 @@ export function AmountPicker({ amount, onChange }: Props) {
           </button>
         ))}
       </div>
+
+      {impactKey !== undefined ? (
+        <figure className="sp-impact" key={impactKey}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 社課照片，靜態檔 */}
+          <img src={withBasePath(`/support-photos/${shots[impacts[impactKey].shot].file}`)} alt={shots[impacts[impactKey].shot].alt} loading="lazy" />
+          <figcaption>
+            <span className="sp-impact__kicker">這筆支持會用在</span>
+            <strong>{impacts[impactKey].title}</strong>
+            <span>{impacts[impactKey].body}</span>
+            <small>
+              照片：{shots[impacts[impactKey].shot].activity}。用途為方向，實際分配以年度支出報告為準。
+            </small>
+          </figcaption>
+        </figure>
+      ) : null}
 
       <p className="sp-amount__note">
         {amount !== null && !tier
