@@ -23,6 +23,18 @@ test("support proposal keeps the payment, tax, and identity rules", () => {
   assert.doesNotMatch(source, /審閱備註/);
   assert.doesNotMatch(source, /局號|劃撥帳號|帳號[:：\s]*\d/);
   assert.doesNotMatch(source, /nccu-logo|政大校徽|大學識別/);
+  assert.match(source, /金級/);
+  assert.match(source, /白金級/);
+  assert.match(source, /翡翠級/);
+  assert.match(source, /鑽石級/);
+  assert.match(source, /自訂金額/);
+  assert.match(source, /NT\$10,000/);
+  assert.match(source, /NT\$30,000/);
+  assert.match(source, /NT\$100,000/);
+  assert.match(source, /NT\$160,000 以上/);
+  assert.match(source, /約 US\$3,000/);
+  assert.match(source, /約 US\$5,000/);
+  assert.doesNotMatch(source, /NT\$6,000|NT\$12,000|NT\$36,000|銅級|銀級/);
 });
 
 test("support certificate preview follows the club template without a school seal or signature", () => {

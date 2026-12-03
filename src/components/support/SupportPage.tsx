@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { SitePageShell } from "@/components/layout/SitePageShell";
 import { withBasePath } from "@/lib/site-data";
 import { Certificate } from "@/components/support/Certificate";
@@ -33,7 +33,7 @@ const TAX_PDF = "https://donation.nccu.edu.tw/uploads/root/tax_description.pdf";
 const RULE_PDF = "https://donation.nccu.edu.tw/uploads/root/regulation_and_law/NCCU_Fund_Regulation.pdf";
 
 export function SupportPage() {
-  const [tier, setTier] = useState<TierKey>("silver");
+  const [tier, setTier] = useState<TierKey>("platinum");
   const [holder, setHolder] = useState("");
   const [step, setStep] = useState(0);
   const [pay, setPay] = useState<"A" | "B">("A");
@@ -126,7 +126,9 @@ export function SupportPage() {
                   <span className="sp-metrics__value">{item.value}</span>
                   <span className="sp-metrics__label">{item.label}</span>
                 </dt>
-                <dd>{item.detail}</dd>
+                <dd>
+                  <Keep text={item.detail} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -161,7 +163,9 @@ export function SupportPage() {
               <h3>本學期做了什麼</h3>
               <ul className="sp-plain">
                 {semester.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>
+                    <Keep text={item} />
+                  </li>
                 ))}
               </ul>
             </div>
@@ -174,7 +178,7 @@ export function SupportPage() {
           <Frame shot={shots.ibmGroup} size="lead" />
         </div>
 
-        <section className="sp-section sp-section--cloud" id="wins" data-nav-section>
+        <section className="sp-section sp-section--warm" id="wins" data-nav-section>
           <div className="wrap">
             <header className="sp-head">
               <p className="sp-kicker">First semester</p>
@@ -187,8 +191,12 @@ export function SupportPage() {
                   <span>{String(index + 1).padStart(2, "0")}</span>
                   <div>
                     <p className="sp-kicker">{item.kicker}</p>
-                    <h3>{item.title}</h3>
-                    <p>{item.body}</p>
+                    <h3>
+                      <Keep text={item.title} />
+                    </h3>
+                    <p>
+                      <Keep text={item.body} />
+                    </p>
                   </div>
                 </li>
               ))}
@@ -222,16 +230,20 @@ export function SupportPage() {
             <header className="sp-head">
               <p className="sp-kicker">Financial education</p>
               <h2>未來方向：金融科技教育</h2>
-              <p>金管會正把金融教育從「宣導」推向「系統化扎根」，並明確點名青年、校園、數位金融與弱勢族群。這正是 FTL 下一步要投入的地方。</p>
+              <p>
+                <Keep text="金管會正把金融教育從「宣導」推向「系統化扎根」，並明確點名青年、校園、數位金融與弱勢族群。這正是 FTL 下一步要投入的地方。" />
+              </p>
             </header>
             <div className="sp-fold">
               {policies.map((item) => (
                 <details key={item.title}>
                   <summary>
                     <time dateTime={item.date}>{item.date}</time>
-                    {item.title}
+                    <Keep text={item.title} />
                   </summary>
-                  <p>{item.detail}</p>
+                  <p>
+                    <Keep text={item.detail} />
+                  </p>
                 </details>
               ))}
             </div>
@@ -239,8 +251,12 @@ export function SupportPage() {
             <div className="sp-map">
               {alignment.map((row) => (
                 <div className="sp-map__row" key={row.policy}>
-                  <p>{row.policy}</p>
-                  <p>{row.plan}</p>
+                  <p>
+                    <Keep text={row.policy} />
+                  </p>
+                  <p>
+                    <Keep text={row.plan} />
+                  </p>
                 </div>
               ))}
             </div>
@@ -252,7 +268,7 @@ export function SupportPage() {
                     <span aria-hidden="true"> · </span>
                     <time dateTime={item.date}>{item.date}</time>
                   </span>
-                  {item.title}
+                  <Keep text={item.title} />
                 </a>
               ))}
             </div>
@@ -264,14 +280,20 @@ export function SupportPage() {
             <header className="sp-head">
               <p className="sp-kicker">2027</p>
               <h2>2027 計畫與經費用途</h2>
-              <p>支持會員的經費用在年會、金融科技黑客松，以及金融科技教育。各項日期、規模與合作對象確認後公布；還沒有數字的地方標成規劃中。</p>
+              <p>
+                <Keep text="支持會員的經費用在年會、金融科技黑客松，以及金融科技教育。各項日期、規模與合作對象確認後公布；還沒有數字的地方標成規劃中。" />
+              </p>
             </header>
             <ol className="sp-track">
               {plans.map((item) => (
                 <li key={item.n}>
                   <span>{item.n}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
+                  <h3>
+                    <Keep text={item.title} />
+                  </h3>
+                  <p>
+                    <Keep text={item.body} />
+                  </p>
                 </li>
               ))}
             </ol>
@@ -282,12 +304,18 @@ export function SupportPage() {
                 const parts = splitSentence(item.body);
                 return (
                   <article key={item.title}>
-                    <h3>{item.title}</h3>
-                    <p>{parts.lead}</p>
+                    <h3>
+                      <Keep text={item.title} />
+                    </h3>
+                    <p>
+                      <Keep text={parts.lead} />
+                    </p>
                     {parts.more ? (
                       <details>
                         <summary>完整說明</summary>
-                        <p>{item.body}</p>
+                        <p>
+                          <Keep text={item.body} />
+                        </p>
                       </details>
                     ) : null}
                   </article>
@@ -300,8 +328,12 @@ export function SupportPage() {
             <dl className="sp-funds">
               {fundUses.map((item) => (
                 <div key={item.title}>
-                  <dt>{item.title}</dt>
-                  <dd>{item.detail}</dd>
+                  <dt>
+                    <Keep text={item.title} />
+                  </dt>
+                  <dd>
+                    <Keep text={item.detail} />
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -311,8 +343,12 @@ export function SupportPage() {
               {semesters.map((item) => (
                 <article key={item.code}>
                   <p className="sp-kicker">{item.code}</p>
-                  <h3>{item.when}</h3>
-                  <p>{item.body}</p>
+                  <h3>
+                    <Keep text={item.when} />
+                  </h3>
+                  <p>
+                    <Keep text={item.body} />
+                  </p>
                 </article>
               ))}
             </div>
@@ -323,8 +359,12 @@ export function SupportPage() {
                 <li key={item.title}>
                   <span>{index + 1}</span>
                   <div>
-                    <h3>{item.title}</h3>
-                    <p>{item.detail}</p>
+                    <h3>
+                      <Keep text={item.title} />
+                    </h3>
+                    <p>
+                      <Keep text={item.detail} />
+                    </p>
                   </div>
                 </li>
               ))}
@@ -343,10 +383,12 @@ export function SupportPage() {
           <div className="wrap sp-why">
             <p className="sp-kicker">Why now</p>
             <h2>為什麼是現在</h2>
-            <p>
-              成立以來，FTL 靠社員的投入，以及校友、師長的支持一步步走到今天。我們還沒有建立企業支持制度，今天是第一次對外開放支持方案。
-            </p>
-            <p className="sp-why__invite">下一年的年會、黑客松與教育計畫已經準備好起跑，誠摯邀請您成為第一批與我們同行的夥伴。</p>
+              <p>
+                <Keep text="成立以來，FTL 靠社員的投入，以及校友、師長的支持一步步走到今天。我們還沒有建立企業支持制度，今天是第一次對外開放支持方案。" />
+              </p>
+              <p className="sp-why__invite">
+                <Keep text="下一年的年會、黑客松與教育計畫已經準備好起跑，誠摯邀請您成為第一批與我們同行的夥伴。" />
+              </p>
           </div>
         </section>
 
@@ -354,7 +396,7 @@ export function SupportPage() {
           <div className="wrap">
             <header className="sp-head">
               <p className="sp-kicker">Membership</p>
-              <h2>三級支持方案</h2>
+              <h2>支持方案</h2>
               <p>權益為提案版本，最終以 FTL 公告為準。會員效期暫定至 2027/12/31，續約方式確認後公布。以下權益適用於方案 A；方案 B 只致謝，不附對價。</p>
             </header>
             <div className="sp-tiers" role="group" aria-label="選擇支持級別">
@@ -362,19 +404,25 @@ export function SupportPage() {
                 const item = tiers[key];
                 const on = tier === key;
                 return (
-                  <button key={key} className={`sp-tier${key === "silver" ? " is-rec" : ""}`} type="button" aria-pressed={on} onClick={() => setTier(key)}>
+                  <button key={key} className={`sp-tier sp-tier--${key}${key === "platinum" ? " is-rec" : ""}`} type="button" aria-pressed={on} onClick={() => setTier(key)}>
                     <span className="sp-tier__top">
                       <span className="sp-tier__name">{item.name}</span>
-                      {key === "silver" ? <span className="sp-tier__rec">建議</span> : null}
+                      {key === "platinum" ? <span className="sp-tier__rec">建議</span> : null}
                     </span>
                     <span className="sp-tier__amount">
                       <span>NT$</span>
                       {item.figure}
+                      {item.suffix ? <small>{item.suffix}</small> : null}
                     </span>
-                    <span className="sp-tier__line">{item.line}</span>
+                    {item.note ? <span className="sp-tier__note">{item.note}</span> : null}
+                    <span className="sp-tier__line">
+                      <Keep text={item.line} />
+                    </span>
                     <ul>
                       {item.short.map((benefit) => (
-                        <li key={benefit}>{benefit}</li>
+                        <li key={benefit}>
+                          <Keep text={benefit} />
+                        </li>
                       ))}
                     </ul>
                     <span className="sp-tier__state">{on ? "已選擇" : "選擇此級"}</span>
@@ -382,6 +430,11 @@ export function SupportPage() {
                 );
               })}
             </div>
+            <aside className="sp-custom">
+              <h3>自訂金額</h3>
+              <p>想以其他金額支持，請來信與我們安排。這裡沒有付款表單，金額由社團與您確認。</p>
+              <a href="mailto:nccufintechlab@gmail.com">nccufintechlab@gmail.com</a>
+            </aside>
 
             <div className="sp-compareblock">
               <div className="sp-compareblock__head">
@@ -390,18 +443,20 @@ export function SupportPage() {
                   目前預覽：<strong>{selected.name}</strong> {selected.amount}
                 </p>
               </div>
-              <div className="sp-matrix-wrap" tabIndex={0} role="region" aria-label="三級權益比較表">
-                <table className={`sp-matrix sp-matrix--${tier}`}>
-                  <caption className="sp-sr">銅級、銀級、金級權益比較。點欄位標題可切換預覽。</caption>
+              <div className="sp-matrix-wrap" tabIndex={0} role="region" aria-label="支持方案權益比較表">
+                <table className="sp-matrix">
+                  <caption className="sp-sr">金級、白金級、翡翠級、鑽石級權益比較。點欄位標題可切換預覽。</caption>
                   <thead>
                     <tr>
                       <th scope="col">權益</th>
                       {tierOrder.map((key) => (
-                        <th key={key} scope="col">
+                        <th key={key} scope="col" className={tier === key ? "is-on" : undefined}>
                           <button type="button" aria-pressed={tier === key} onClick={() => setTier(key)}>
-                            {tiers[key].name}
-                            {key === "silver" ? <em>建議</em> : null}
-                            <span>{tiers[key].amount}</span>
+                            <span className="sp-matrix__name">
+                              {tiers[key].name}
+                              {key === "platinum" ? <em>建議</em> : null}
+                            </span>
+                            <span className="sp-matrix__price">{tiers[key].amount}</span>
                           </button>
                         </th>
                       ))}
@@ -410,10 +465,14 @@ export function SupportPage() {
                   <tbody>
                     {matrix.map((row) => (
                       <tr key={row.benefit}>
-                        <th scope="row">{row.benefit}</th>
-                        <td>{row.bronze}</td>
-                        <td>{row.silver}</td>
-                        <td>{row.gold}</td>
+                        <th scope="row">
+                          <Keep text={row.benefit} />
+                        </th>
+                        {tierOrder.map((key) => (
+                          <td key={key} className={tier === key ? "is-on" : undefined}>
+                            <Keep text={row.values[key]} />
+                          </td>
+                        ))}
                       </tr>
                     ))}
                   </tbody>
@@ -422,15 +481,17 @@ export function SupportPage() {
               <ul className="sp-compare">
                 {matrix.map((row) => (
                   <li key={row.benefit}>
-                    <p>{row.benefit}</p>
+                    <p>
+                      <Keep text={row.benefit} />
+                    </p>
                     <div>
                       {tierOrder.map((key) => (
-                        <span key={key} data-on={tier === key ? "true" : "false"}>
+                        <span key={key} className={`sp-compare__cell sp-compare__cell--${key}`} data-on={tier === key ? "true" : "false"}>
                           <b>
                             {tiers[key].name}
-                            {key === "silver" ? " · 建議" : ""}
+                            {key === "platinum" ? " · 建議" : ""}
                           </b>
-                          {row[key]}
+                          <Keep text={row.values[key]} />
                         </span>
                       ))}
                     </div>
@@ -447,7 +508,14 @@ export function SupportPage() {
             <header className="sp-head">
               <p className="sp-kicker">Certificate</p>
               <h2>分級感謝狀</h2>
-              <p>莊重、值得收藏的版面，依級別蓋上銅、銀、金專屬印章。此為示意，正式版另行設計。</p>
+              <p>
+                莊重、值得收藏的版面，依級別蓋上
+                <span className="sp-phrase">金、</span>
+                <span className="sp-phrase">白金、</span>
+                <span className="sp-phrase">翡翠、</span>
+                <span className="sp-phrase">鑽石</span>
+                專屬印章。此為示意，正式版另行設計。
+              </p>
             </header>
             <div className="sp-cert">
               <div className="sp-cert__copy">
@@ -465,7 +533,9 @@ export function SupportPage() {
                 <p className="sp-cert__line">{selected.line}</p>
                 <ul className="sp-plain">
                   {selected.benefits.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li key={item}>
+                      <Keep text={item} />
+                    </li>
                   ))}
                 </ul>
                 <div className="sp-field">
@@ -495,7 +565,7 @@ export function SupportPage() {
                   <li key={item.title}>
                     <button type="button" aria-current={on ? "step" : undefined} onClick={() => setStep(index)}>
                       <span>{index + 1}</span>
-                      {item.title}
+                      <Keep text={item.title} />
                     </button>
                   </li>
                 );
@@ -503,8 +573,12 @@ export function SupportPage() {
             </ol>
             <article className="sp-flow__panel">
               <p className="sp-kicker">Step {step + 1}</p>
-              <h3>{steps[step].title}</h3>
-              <p>{steps[step].detail}</p>
+              <h3>
+                <Keep text={steps[step].title} />
+              </h3>
+              <p>
+                <Keep text={steps[step].detail} />
+              </p>
               {step === 0 ? (
                 <div className="sp-picks" role="group" aria-label="在流程中選擇級別">
                   {tierOrder.map((key) => (
@@ -580,7 +654,7 @@ export function SupportPage() {
           </div>
         </section>
 
-        <section className="sp-section sp-section--cloud" id="faq" data-nav-section>
+        <section className="sp-section sp-section--warm" id="faq" data-nav-section>
           <div className="wrap sp-narrow">
             <header className="sp-head">
               <p className="sp-kicker">FAQ</p>
@@ -589,8 +663,12 @@ export function SupportPage() {
             <div className="sp-faq">
               {faqs.map((item) => (
                 <details key={item.q}>
-                  <summary>{item.q}</summary>
-                  <p>{item.a}</p>
+                  <summary>
+                    <Keep text={item.q} />
+                  </summary>
+                  <p>
+                    <Keep text={item.a} />
+                  </p>
                 </details>
               ))}
             </div>
@@ -616,14 +694,77 @@ export function SupportPage() {
 
         <section className="sp-close">
           <div className="wrap">
-            <h2>2027，從第一批支持者開始。</h2>
-            <a className="sp-btn" href="#tiers">回到三級方案</a>
+            <h2>
+              <Keep text="2027，從第一批支持者開始。" />
+            </h2>
+            <a className="sp-btn" href="#tiers">回到支持方案</a>
             <p>本頁由 FTL 學生社團製作，並非國立政治大學官方網頁。</p>
           </div>
         </section>
       </main>
     </SitePageShell>
   );
+}
+
+const PHRASES = [
+  "Canton Foundation",
+  "CONNECT FUTURE",
+  "Cardif InsurHack",
+  "金融科技",
+  "創新創意",
+  "永續數據",
+  "普惠金融",
+  "專題講座",
+  "客製合作",
+  "感謝狀",
+  "黑客松",
+  "白金章",
+  "白金級",
+  "翡翠章",
+  "鑽石章",
+  "金章",
+  "白金",
+  "翡翠",
+  "鑽石",
+  "校園",
+  "蓋章",
+  "金級",
+  "支持者",
+].sort((a, b) => b.length - a.length);
+
+const BREAK_AFTER = "，、。；：！？＋+／/";
+
+function Keep({ text }: { text: string }) {
+  const nodes: ReactNode[] = [];
+  let i = 0;
+  let key = 0;
+  while (i < text.length) {
+    const phrase = PHRASES.find((item) => text.startsWith(item, i));
+    if (phrase) {
+      nodes.push(
+        <span className="sp-keep" key={key++}>
+          {phrase}
+        </span>,
+      );
+      i += phrase.length;
+      if (i < text.length && !BREAK_AFTER.includes(text[i]) && text[i] !== "」" && text[i] !== "）") {
+        nodes.push(<wbr key={key++} />);
+      }
+      continue;
+    }
+    if (BREAK_AFTER.includes(text[i])) {
+      nodes.push(<span key={key++}>{text[i]}</span>);
+      nodes.push(<wbr key={key++} />);
+      i += 1;
+      continue;
+    }
+    let j = i + 1;
+    while (j < text.length && !BREAK_AFTER.includes(text[j]) && !PHRASES.some((item) => text.startsWith(item, j))) j += 1;
+    nodes.push(<span key={key++}>{text.slice(i, j)}</span>);
+    if (j < text.length && !BREAK_AFTER.includes(text[j])) nodes.push(<wbr key={key++} />);
+    i = j;
+  }
+  return <span className="sp-keeptext">{nodes}</span>;
 }
 
 function splitSentence(text: string) {
@@ -643,7 +784,9 @@ function Frame({ shot, size = "plain" }: { shot: Shot; size?: "plain" | "lead" |
         loading="eager"
       />
       <figcaption>
-        <span>{shot.activity}</span>
+        <span>
+          <Keep text={shot.activity} />
+        </span>
         <time dateTime={shot.date}>{shot.date}</time>
       </figcaption>
     </figure>
