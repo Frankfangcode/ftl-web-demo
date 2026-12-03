@@ -3,7 +3,10 @@ import { TEST_ANON, TEST_URL, USERS, loginAs } from "./helpers";
 import { admin, deleteAndRestore, service } from "./entity-helpers";
 
 test.beforeEach(() => { test.skip(!TEST_URL() || !TEST_ANON() || !service(), "needs SUPABASE_TEST_*"); });
-test.afterEach(async () => { await admin().from("resources").delete().like("data->>title", "E2E%"); });
+test.afterEach(async () => {
+  if (!TEST_URL() || !service()) return;
+  await admin().from("resources").delete().like("data->>title", "E2E%");
+});
 
 test("resources: kind auto-fills labels, deadline saved as column, expired rows flagged", async ({ page }) => {
   await loginAs(page, USERS.editor);

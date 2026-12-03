@@ -4,7 +4,10 @@ import { TEST_ANON, TEST_URL, USERS, loginAs } from "./helpers";
 
 const service = () => process.env.SUPABASE_TEST_SERVICE_KEY;
 test.beforeEach(() => { test.skip(!TEST_URL() || !TEST_ANON() || !service(), "needs SUPABASE_TEST_*"); });
-test.afterEach(async () => { await createClient(TEST_URL()!, service()!).from("admins").delete().eq("email", "new@test.local"); });
+test.afterEach(async () => {
+  if (!TEST_URL() || !service()) return;
+  await createClient(TEST_URL()!, service()!).from("admins").delete().eq("email", "new@test.local");
+});
 
 test("admin can add and remove another admin, but not themselves", async ({ page }) => {
   await loginAs(page, USERS.editor);
